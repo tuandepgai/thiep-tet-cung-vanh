@@ -1,0 +1,11 @@
+NỀN WEB VÀ HIỆU ỨNG HOA RƠI (tách từ web demo)
+
+Mở xem-thu.html để xem trước.
+
+- nen-hoa-van-sang.svg / nen-hoa-van-toi.svg: hoa văn mây lặp lại làm nền, ô 280x150px.
+  Bản sáng dùng mặc định, bản tối khi bật chế độ tối.
+- nen-va-hieu-ung.css: CSS của nền và hoa rơi, chép nguyên vào web.
+- hoa-roi.js: hoa mai, hoa đào rơi chéo màn hình. Tối đa khoảng 6 bông cùng lúc,
+  tự tắt khi máy bật "giảm chuyển động", không cần ảnh hay thư viện.
+
+Tất cả đã có sẵn trong 1-web-demo/index.html; thư mục này chỉ tách ra cho dễ dùng.

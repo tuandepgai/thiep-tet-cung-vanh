@@ -1,0 +1,27 @@
+GÓI BÀN GIAO DEV · WEB THIỆP TẾT IDOL (21/12/2026)
+Đọc kèm "Tài liệu bàn giao DEV: Web Thiệp Tết Idol".
+
+1-web-demo/
+  index.html            Web demo cho khách (HTML, CSS, JS thuần). Mở trực tiếp bằng trình duyệt để xem.
+  admin.html            Trang quản trị mẫu (số liệu giả): đơn, khách, đổi quà, chat, báo cáo, nhật ký.
+                        Đây là bản mẫu giao diện, mọi dữ liệu là giả lập, không dùng làm mã chạy thật.
+  the/                  Ảnh thiệp mẫu theo cảnh và gói (vanh-<mã cảnh>-<giá>.jpg, tỉ lệ 4:5).
+  bn-*.jpg, gif-*.webp  Banner và ảnh động Vanh, Quỳnh Anh dùng trên web.
+
+2-script-ai-mau/
+  thay-mat-khach-nam.py, thay-mat-khach-nu.py
+                        Script mẫu gọi Gemini API để thay mặt khách vào ảnh nền cảnh.
+                        Cần biến môi trường GEMINI_API_KEY. Đường dẫn ảnh và mô tả ngoại hình
+                        đang ghi cứng cho ảnh test, bản thật phải truyền vào.
+
+3-template-khung-mau/
+  template-chot.py, template-khung-game.py   Script ghép khung, sao, tên, lời chúc lên tranh AI.
+  khung-game-1sao.png ... khung-game-5sao.png  Khung mẫu theo số sao.
+  anh-style-chot-banh-chung-3-sao-CHUAN.png    Ảnh style chuẩn để AI bám theo.
+
+4-nen-va-hieu-ung/
+  Nền hoa văn mây (SVG sáng, tối) và hiệu ứng hoa mai, hoa đào rơi, tách riêng từ web demo.
+  Mở xem-thu.html để xem trước; chép nen-va-hieu-ung.css và hoa-roi.js vào web.
+
+Prompt, ảnh nền và khung thiệp KHÔNG ghi cứng trong code: DYN tự nhập trong trang Quản trị (tab "Prompt và ảnh nền").
+Các script và template trong gói chỉ để tham khảo cách gọi API và cách ghép khung.
