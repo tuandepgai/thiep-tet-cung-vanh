@@ -1,14 +1,23 @@
-package vn.thiep_tet_cung_vanh.home;
+package vn.thiep_tet_cung_vanh.home.configuration;
 
 import java.util.List;
 
-record HomeContent(
-        String title, String description, String footerAbout, String footerPrivacy,
-        boolean popupEnabled, String busyMessage, List<Media> banners, List<Media> popupItems
-) {
-    record Media(String image, String link, String alt) {}
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import vn.thiep_tet_cung_vanh.home.dto.HomeContent;
+import vn.thiep_tet_cung_vanh.home.dto.HomeContent.Media;
+import vn.thiep_tet_cung_vanh.home.service.HomeContentSource;
 
-    static HomeContent initial() {
+@Configuration(proxyBeanMethods = false)
+public class HomeContentConfiguration {
+    @Bean
+    @Profile("preview")
+    HomeContentSource previewHomeContent() {
+        return HomeContentConfiguration::initial;
+    }
+
+    public static HomeContent initial() {
         var banners = List.of(
                 new Media("/assets/bn-vanh.jpg", "#canh", "Vanh Vlogs xác nhận hợp tác Thiệp Tết Idol"),
                 new Media("/assets/bn-ff.jpg", "#suu-tam", "Sự kiện gom đủ bộ game thủ nhận suất thi đấu và mô hình chibi")

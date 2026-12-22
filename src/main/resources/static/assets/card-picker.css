@@ -1,0 +1,67 @@
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.tier{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;color:var(--ink)}
+.tier.on{border-color:var(--gold);background:#2a1d14}
+.tier .p{font-size:24px;font-weight:800;color:var(--gold)}
+.tier .s{color:var(--gold);letter-spacing:1px}
+.tier small{display:block;color:var(--sub);font-size:13px;line-height:1.4}
+.odds{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.bar{flex:1 1 260px;display:flex;height:14px;border-radius:99px;overflow:hidden}
+.bar i{display:block}
+.odds .t{font-size:14px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.sc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-align:left;color:var(--ink);padding:0;display:flex;flex-direction:column}
+.sc.pick{cursor:pointer}.sc.pick:hover{border-color:var(--gold)}
+.sc.sel{outline:3px solid var(--gold)}
+.art{aspect-ratio:4/5;position:relative;overflow:hidden;display:grid;place-items:center}
+.art img{width:100%;height:100%;object-fit:cover}
+.tag{display:inline-block;margin-bottom:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;color:#120d12}
+.tag.ff{background:var(--ff)}.tag.dt{background:var(--life)}
+.sc .m{padding:10px 12px 12px}
+.sc .n{font-weight:700;line-height:1.25}
+.sc .st{color:var(--gold);font-size:13px}
+.buybar{position:sticky;bottom:0;z-index:15;background:rgba(18,13,18,.96);border-top:1px solid var(--line);margin-top:20px}
+.buybar .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:12px}
+.buybar .info{flex:1 1 240px;color:var(--sub);font-size:15px}.buybar .info b{color:var(--ink)}
+.odds,.tier,.sc{background:var(--card);border:1.5px solid var(--line);box-shadow:0 6px 16px rgba(160,90,20,.08)}
+.tier.on{background:#fff2d2;border-color:var(--gold)}
+.tier .p,.tier .s,.sc .st{color:#d4570f}
+.buybar{background:rgba(255,248,234,.97);border-top:1.5px solid var(--line);box-shadow:0 -6px 16px rgba(120,60,10,.1)}
+.buybar .info{color:var(--sub)}.buybar .info b{color:var(--ink)}
+.sc.pick{transition:transform .18s,box-shadow .18s}.sc.pick:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(160,90,20,.18)}
+.sc .pv{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:rgba(90,10,14,.82);color:#ffe7a6;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;opacity:0;transition:opacity .18s;pointer-events:none;z-index:2}
+.sc:hover .pv,.sc:focus-visible .pv{opacity:1}
+@media(hover:none){.sc .pv{opacity:.9}}
+.pvn{font-size:13.5px;color:var(--mut,#7a5a3a);margin:6px 0 12px;line-height:1.5}
+.pvb{display:flex;gap:10px}.pvb .btn{flex:1}
+#card-picker .tier { background: var(--card); }
+#card-picker .tier.on { background: var(--card2); border-color: var(--gold); }
+#card-picker .tier .p, #card-picker .tier .s, #card-picker .sc .st { color: #9d300e; }
+html.dark #card-picker .tier .p, html.dark #card-picker .tier .s, html.dark #card-picker .sc .st { color: #ffb35c; }
+#picker-grid .sc .m, #picker-grid .sc .n, #picker-grid .sc .st { display: block; }
+#picker-grid .art { width: 100%; background: var(--card2); }
+#picker-status:empty { display: none; }
+#picker-odds i:first-child { background: var(--life); }
+#picker-odds i:last-child { background: var(--ff); }
+#scene-preview { width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 24px); }
+#scene-preview .reveal { text-align: center; }
+#scene-preview .reveal .card { width: min(300px, 80%); margin: 10px auto; overflow: hidden; border-radius: 16px; }
+#scene-preview .art { max-height: 48dvh; }
+#scene-preview .art img { object-fit: contain; }
+#card-picker .buybar { bottom: 0; background: var(--card); }
+#card-picker .btn:disabled { cursor: not-allowed; }
+@media (max-width: 860px) {
+  body.canh .float, body.canh .tetgif { display: none; }
+  #card-picker .buybar { bottom: 64px; }
+}
+@media (max-width: 600px) {
+  #card-picker .tiers { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+  #card-picker .tier { padding: 9px 8px; border-radius: 12px; text-align: center; }
+  #card-picker .tier .s { font-size: 10px; }
+  #card-picker .tier .p { font-size: 16px; }
+  #card-picker .tier small { font-size: 10.5px; }
+  #picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  #card-picker .buybar .wrap { gap: 6px 8px; padding-block: 8px; }
+  #card-picker .buybar .info { flex-basis: 100%; font-size: 12px; }
+  #card-picker .buybar .btn { flex: 1; min-height: 40px; padding-inline: 8px; font-size: 13.5px; }
+  #picker-odds { padding: 10px 12px; }
+}

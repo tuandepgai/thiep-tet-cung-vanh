@@ -1,0 +1,50 @@
+#auth { width: min(440px, calc(100vw - 24px)); }
+#auth .dlg { max-height: calc(100dvh - 32px); padding: 22px; }
+#auth label { display: block; margin: 12px 0 5px; font-size: 14px; }
+#auth input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--ink);
+}
+#auth .btn { width: 100%; margin-top: 12px; }
+#auth-error { margin: 8px 0 0; color: var(--red); font-size: 14px; }
+#auth-error:empty { display: none; }
+.atabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-top: 12px;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--card2);
+}
+.atabs button {
+    min-height: 40px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink);
+    font-weight: 700;
+}
+.atabs button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 5px #0002; }
+.uchip { display: flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; }
+.uchip .av {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: #ffd667;
+    color: #75131a;
+}
+.auth-name { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.uchip button { border: 0; background: none; color: #ffd9b0; padding: 5px; font-weight: 700; }
+@media (max-width: 600px) {
+    header .uchip { order: 7; }
+    header .uchip .auth-name { display: none; }
+    header .uchip button { font-size: 11.5px; }
+}

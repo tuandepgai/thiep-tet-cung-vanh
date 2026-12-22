@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,49 +7,49 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Lobster&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/home.css">
+<link rel="stylesheet" href="/assets/card-picker.css">
+<link rel="stylesheet" href="/assets/account.css">
 <script defer src="/assets/home.js"></script>
+<script defer src="/assets/account.js"></script>
+<script defer src="/assets/card-picker.js"></script>
 <script defer src="/assets/hoa-roi.js"></script>
 </head>
-<body>
-<header id="home">
+<body id="home">
+<header>
   <div class="wrap top">
     <a class="logo" href="#home"><svg width="34" height="34" viewBox="0 0 34 34"><rect x="3" y="6" width="22" height="26" rx="4" fill="#ff4d4a" transform="rotate(-10 14 19)"/><rect x="9" y="3" width="22" height="26" rx="4" fill="#ffc83d"/><path d="M20 10l2 4.5 5 .5-3.8 3.3 1.1 4.9L20 20.7l-4.3 2.5 1.1-4.9L13 15l5-.5z" fill="#1a0f0a"/></svg>Thiệp Tết <span class="gl">Idol</span></a>
     <div class="srch" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="q" placeholder="Tìm cảnh thiệp, gói 29k/49k/99k, chính sách…" autocomplete="off" aria-label="Tìm kiếm" aria-controls="sres"><div class="sres" id="sres" role="listbox"></div></div>
     <div class="hact"><button class="ib" id="thm" type="button" aria-label="Đổi giao diện sáng/tối" title="Đổi giao diện sáng/tối"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg></button>
-    <button class="ib cartb" id="cartb" type="button" aria-label="Giỏ hàng" title="Giỏ hàng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span class="cbadge" id="cbadge" hidden>0</span></button><div class="bal"><span class="lb2">Số dư</span> <b id="bal">0đ</b><button id="topup">Nạp</button></div><div id="authBox" style="display:contents"><button class="hb o" type="button" data-auth="in">Đăng nhập</button><button class="hb f" type="button" data-auth="up">Đăng ký</button></div></div>
+    <button class="ib cartb" id="cartb" type="button" aria-label="Giỏ hàng" title="Giỏ hàng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span class="cbadge" id="cbadge" hidden>0</span></button><div class="bal"><span class="lb2">Số dư</span> <b id="bal">0đ</b><button id="topup">Nạp</button></div><div id="authBox" style="display:contents"><button class="hb o" type="button" data-auth="in">Đăng nhập</button><button class="hb f" type="button" data-auth="up">Đăng ký</button>
+      <div class="uchip" id="auth-user" hidden><span class="av" aria-hidden="true"></span>
+        <span class="auth-name"></span><button type="button" id="auth-logout">Đăng xuất</button>
+      </div></div></div>
   </div>
   <div class="navrow"><div class="wrap"><nav>
       <a href="#home" data-v="home" class="on" aria-current="page">Trang chủ</a>
-      <a href="#canh" data-v="canh">Chọn thiệp</a>
+      <a href="#chon-thiep" data-v="canh">Chọn thiệp</a>
       <a href="#suu-tam" data-v="suu-tam">Bộ sưu tầm</a>
       <a href="#nap" data-v="nap">Nạp tiền</a>
       <a href="#cs-huong-dan" data-v="cs-huong-dan">Hướng dẫn mua</a>
       <a href="#cs-lien-he" data-v="cs-lien-he">Liên hệ</a>
     </nav></div></div>
   <div class="ticker" aria-hidden="true"><span class="vm">Vừa mua</span><div class="tw"><div id="tick">Chưa có giao dịch</div></div></div>
-  <div class="loadbar" id="loadbar" role="status" th:if="${content.busyMessage != null}" th:text="${content.busyMessage}"></div>
+  <div class="loadbar" id="loadbar" role="status" hidden></div>
 </header>
 <main>
 <div class="view on" id="v-home">
-  <div class="car" th:if="${!content.banners.isEmpty()}" aria-roledescription="carousel" aria-label="Banner sự kiện">
-    <div class="vp"><div class="tr" id="ctr">
-      <a class="sl" th:each="banner : ${content.banners}" th:href="${banner.link}" th:aria-hidden="${!bannerStat.first}" th:tabindex="${bannerStat.first ? 0 : -1}">
-        <img th:src="${banner.image}" th:alt="${banner.alt}" width="1600" height="500">
-      </a>
-    </div></div>
-    <button class="ar pv" id="cpv" th:hidden="${content.banners.size() < 2}" aria-label="Banner trước">‹</button><button class="ar nx" id="cnx" th:hidden="${content.banners.size() < 2}" aria-label="Banner sau">›</button>
-    <div class="dots" id="cdots" th:hidden="${content.banners.size() < 2}">
-      <button type="button" th:each="banner : ${content.banners}" th:classappend="${bannerStat.first ? 'on' : ''}"
-              th:aria-label="|Banner ${bannerStat.count}|" th:aria-pressed="${bannerStat.first}"></button>
-    </div>
+  <div class="car" hidden aria-roledescription="carousel" aria-label="Banner sự kiện">
+    <div class="vp"><div class="tr" id="ctr"></div></div>
+    <button class="ar pv" id="cpv" hidden aria-label="Banner trước">‹</button><button class="ar nx" id="cnx" hidden aria-label="Banner sau">›</button>
+    <div class="dots" id="cdots" hidden></div>
   </div>
   <div class="hero">
     <div class="wrap"><div class="hcard"><div class="lants" aria-hidden="true"><svg class="lan l1" viewBox="0 0 80 150" width="62" aria-hidden="true"><defs><radialGradient id="lgl1" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#ff6a4a"/><stop offset=".55" stop-color="#e01b22"/><stop offset="1" stop-color="#9c0a12"/></radialGradient></defs><path d="M40 0v34" stroke="#e8b54a" stroke-width="2"/><rect x="27" y="32" width="26" height="9" rx="3" fill="#f2c14e" stroke="#b9801f"/><ellipse cx="40" cy="74" rx="36" ry="33" fill="url(#lgl1)" stroke="#ffcf5a" stroke-width="2"/><path d="M40 41q-22 33 0 66M40 41q22 33 0 66M40 41q-38 33 0 66M40 41q38 33 0 66" stroke="#b3121a" stroke-width="1.6" fill="none" opacity=".75"/><ellipse cx="27" cy="60" rx="7" ry="11" fill="#fff" opacity=".18"/><circle cx="40" cy="75" r="13" fill="#ffd23f" opacity=".95"/><text x="40" y="81" font-size="16" text-anchor="middle" fill="#b3121a" font-weight="800" font-family="serif">福</text><rect x="27" y="104" width="26" height="9" rx="3" fill="#f2c14e" stroke="#b9801f"/><circle cx="40" cy="117" r="3.5" fill="#f2c14e"/><path d="M40 120v26M36 120l-3 24M44 120l3 24" stroke="#ffcf5a" stroke-width="2" stroke-linecap="round"/></svg><svg class="lan l2" viewBox="0 0 80 150" width="50" aria-hidden="true"><defs><radialGradient id="lgl2" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#ff6a4a"/><stop offset=".55" stop-color="#e01b22"/><stop offset="1" stop-color="#9c0a12"/></radialGradient></defs><path d="M40 0v34" stroke="#e8b54a" stroke-width="2"/><rect x="27" y="32" width="26" height="9" rx="3" fill="#f2c14e" stroke="#b9801f"/><ellipse cx="40" cy="74" rx="36" ry="33" fill="url(#lgl2)" stroke="#ffcf5a" stroke-width="2"/><path d="M40 41q-22 33 0 66M40 41q22 33 0 66M40 41q-38 33 0 66M40 41q38 33 0 66" stroke="#b3121a" stroke-width="1.6" fill="none" opacity=".75"/><ellipse cx="27" cy="60" rx="7" ry="11" fill="#fff" opacity=".18"/><circle cx="40" cy="75" r="13" fill="#ffd23f" opacity=".95"/><text x="40" y="81" font-size="16" text-anchor="middle" fill="#b3121a" font-weight="800" font-family="serif">福</text><rect x="27" y="104" width="26" height="9" rx="3" fill="#f2c14e" stroke="#b9801f"/><circle cx="40" cy="117" r="3.5" fill="#f2c14e"/><path d="M40 120v26M36 120l-3 24M44 120l3 24" stroke="#ffcf5a" stroke-width="2" stroke-linecap="round"/></svg><svg class="lan l3" viewBox="0 0 80 150" width="62" aria-hidden="true"><defs><radialGradient id="lgl3" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#ff6a4a"/><stop offset=".55" stop-color="#e01b22"/><stop offset="1" stop-color="#9c0a12"/></radialGradient></defs><path d="M40 0v34" stroke="#e8b54a" stroke-width="2"/><rect x="27" y="32" width="26" height="9" rx="3" fill="#f2c14e" stroke="#b9801f"/><ellipse cx="40" cy="74" rx="36" ry="33" fill="url(#lgl3)" stroke="#ffcf5a" stroke-width="2"/><path d="M40 41q-22 33 0 66M40 41q22 33 0 66M40 41q-38 33 0 66M40 41q38 33 0 66" stroke="#b3121a" stroke-width="1.6" fill="none" opacity=".75"/><ellipse cx="27" cy="60" rx="7" ry="11" fill="#fff" opacity=".18"/><circle cx="40" cy="75" r="13" fill="#ffd23f" opacity=".95"/><text x="40" y="81" font-size="16" text-anchor="middle" fill="#b3121a" font-weight="800" font-family="serif">福</text><rect x="27" y="104" width="26" height="9" rx="3" fill="#f2c14e" stroke="#b9801f"/><circle cx="40" cy="117" r="3.5" fill="#f2c14e"/><path d="M40 120v26M36 120l-3 24M44 120l3 24" stroke="#ffcf5a" stroke-width="2" stroke-linecap="round"/></svg></div><svg class="mai" viewBox="0 0 230 190" aria-hidden="true"><path d="M0 185C50 160 90 135 130 105S190 55 215 35M60 155C55 135 50 125 40 115M130 105c5-12 15-20 25-22M95 128c-3-10-10-20-25-28" stroke="#5a2a14" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#ffc928" stroke="#e89a10" stroke-width=".8"><circle cx="59.999968594096366" cy="141.45000000005768" r="5.58"/><circle cx="68.13142558277356" cy="147.3575734651999" r="5.58"/><circle cx="65.02610201477046" cy="156.9167043118179" r="5.58"/><circle cx="54.97523060640941" cy="156.9176724800496" r="5.58"/><circle cx="51.86806549517247" cy="147.35914006255624" r="5.58"/></g><circle cx="60" cy="150" r="3.42" fill="#e8590c"/><g fill="#ffc928" stroke="#e89a10" stroke-width=".8"><circle cx="91.99997208364121" cy="120.40000000005128" r="4.96"/><circle cx="99.22793385135427" cy="125.65117641351101" r="4.96"/><circle cx="96.46764623535152" cy="134.1481816105048" r="4.96"/><circle cx="87.53353831680836" cy="134.14904220448852" r="4.96"/><circle cx="84.77161377348665" cy="125.65256894449442" r="4.96"/></g><circle cx="92" cy="128" r="3.04" fill="#e8590c"/><g fill="#ffc928" stroke="#e89a10" stroke-width=".8"><circle cx="39.99997557318606" cy="113.35000000004486" r="4.34"/><circle cx="46.324442119934986" cy="117.94477936182213" r="4.34"/><circle cx="43.90919045593258" cy="125.37965890919169" r="4.34"/><circle cx="36.091846027207325" cy="125.38041192892744" r="4.34"/><circle cx="33.67516205180082" cy="117.94599782643262" r="4.34"/></g><circle cx="40" cy="120" r="2.66" fill="#e8590c"/><g fill="#ffc928" stroke="#e89a10" stroke-width=".8"><circle cx="127.99997208364121" cy="102.40000000005128" r="4.96"/><circle cx="135.22793385135427" cy="107.65117641351101" r="4.96"/><circle cx="132.46764623535154" cy="116.14818161050479" r="4.96"/><circle cx="123.53353831680836" cy="116.14904220448851" r="4.96"/><circle cx="120.77161377348665" cy="107.65256894449442" r="4.96"/></g><circle cx="128" cy="110" r="3.04" fill="#e8590c"/><g fill="#ffc928" stroke="#e89a10" stroke-width=".8"><circle cx="149.99997557318605" cy="79.35000000004486" r="4.34"/><circle cx="156.324442119935" cy="83.94477936182213" r="4.34"/><circle cx="153.9091904559326" cy="91.37965890919169" r="4.34"/><circle cx="146.0918460272073" cy="91.38041192892744" r="4.34"/><circle cx="143.6751620518008" cy="83.94599782643262" r="4.34"/></g><circle cx="150" cy="86" r="2.66" fill="#e8590c"/><g fill="#ffc928" stroke="#e89a10" stroke-width=".8"><circle cx="109.99997906273092" cy="144.30000000003847" r="3.7199999999999998"/><circle cx="115.4209503885157" cy="148.23838231013326" r="3.7199999999999998"/><circle cx="113.35073467651364" cy="154.6111362078786" r="3.7199999999999998"/><circle cx="106.65015373760627" cy="154.6117816533664" r="3.7199999999999998"/><circle cx="104.57871033011499" cy="148.23942670837081" r="3.7199999999999998"/></g><circle cx="110" cy="150" r="2.2800000000000002" fill="#e8590c"/><g fill="#ffc928" stroke="#e89a10" stroke-width=".8"><circle cx="175.99997906273092" cy="64.30000000003845" r="3.7199999999999998"/><circle cx="181.4209503885157" cy="68.23838231013326" r="3.7199999999999998"/><circle cx="179.35073467651364" cy="74.6111362078786" r="3.7199999999999998"/><circle cx="172.65015373760627" cy="74.61178165336638" r="3.7199999999999998"/><circle cx="170.57871033011497" cy="68.23942670837081" r="3.7199999999999998"/></g><circle cx="176" cy="70" r="2.2800000000000002" fill="#e8590c"/><g fill="#ffc928" stroke="#e89a10" stroke-width=".8"><circle cx="69.99997906273092" cy="94.30000000003845" r="3.7199999999999998"/><circle cx="75.4209503885157" cy="98.23838231013326" r="3.7199999999999998"/><circle cx="73.35073467651364" cy="104.6111362078786" r="3.7199999999999998"/><circle cx="66.65015373760627" cy="104.61178165336638" r="3.7199999999999998"/><circle cx="64.57871033011499" cy="98.23942670837081" r="3.7199999999999998"/></g><circle cx="70" cy="100" r="2.2800000000000002" fill="#e8590c"/><g fill="#ffc928" stroke="#e89a10" stroke-width=".8"><circle cx="195.99998255227575" cy="43.250000000032045" r="3.1"/><circle cx="200.51745865709643" cy="46.53198525844438" r="3.1"/><circle cx="198.7922788970947" cy="51.8426135065655" r="3.1"/><circle cx="193.20846144800524" cy="51.84315137780532" r="3.1"/><circle cx="191.48225860842916" cy="46.53285559030901" r="3.1"/></g><circle cx="196" cy="48" r="1.9" fill="#e8590c"/><circle cx="20" cy="175" r="3" fill="#f6b13a"/><circle cx="140" cy="135" r="3" fill="#f6b13a"/><circle cx="170" cy="100" r="3" fill="#f6b13a"/><circle cx="205" cy="58" r="3" fill="#f6b13a"/><circle cx="85" cy="170" r="3" fill="#f6b13a"/></svg>
       <div>
         <span class="pill">✦ Vanh Vlogs · Thiệp Tết 2027</span>
-        <h1 id="heroT"><span th:text="${titleLead}">Thiệp Tết cùng </span><em th:text="${titleAccent}">Vanh</em></h1>
-        <p id="heroP" th:text="${content.description}">Tải 1 ảnh chân dung, chọn gói, nhận thiệp vẽ bạn cùng Vanh Vlogs trong khoảng 1 phút. Gom đủ bộ để đổi “Mô hình bạn và Idol”, đủ bộ game thủ còn có suất thi đấu / chơi game cùng Vanh.</p>
-        <div class="cta"><a class="btn b1" href="#canh">Chọn thiệp ngay</a><a class="btn b2" href="#suu-tam">Xem bộ sưu tầm</a><a class="btn byt" href="https://www.youtube.com/@vanhthitheo11" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 24 17" aria-hidden="true"><rect width="24" height="17" rx="4.5" fill="#ff0000"/><path d="M9.6 4.8v7.4l6.3-3.7z" fill="#fff"/></svg>Vanh Vlogs</a></div>
+        <h1 id="heroT"><span>Thiệp Tết cùng </span><em>Vanh</em></h1>
+        <p id="heroP">Tải 1 ảnh chân dung, chọn gói, nhận thiệp vẽ bạn cùng Vanh Vlogs trong khoảng 1 phút. Gom đủ bộ để đổi “Mô hình bạn và Idol”, đủ bộ game thủ còn có suất thi đấu / chơi game cùng Vanh.</p>
+        <div class="cta"><a class="btn b1" href="#chon-thiep">Chọn thiệp ngay</a><a class="btn b2" href="#suu-tam">Xem bộ sưu tầm</a><a class="btn byt" href="https://www.youtube.com/@vanhthitheo11" target="_blank" rel="noopener"><svg width="22" height="16" viewBox="0 0 24 17" aria-hidden="true"><rect width="24" height="17" rx="4.5" fill="#ff0000"/><path d="M9.6 4.8v7.4l6.3-3.7z" fill="#fff"/></svg>Vanh Vlogs</a></div>
         <div class="stats"><div><b id="st1">0</b>thiệp đã giao</div><div><b>10</b>cảnh mỗi gói</div><div><b>~1 phút</b>nhận thiệp</div></div>
       </div>
       <div class="fanbox"><div class="fan"><img src="/assets/the/vanh-v2-29.jpg" alt="Thiệp khung bạc Lì xì đầu năm"><img src="/assets/the/vanh-v1-49.jpg" alt="Thiệp khung vàng Cùng gói bánh chưng"></div></div>
@@ -65,8 +65,13 @@
           <div><b>+1 suất thi đấu / chơi game</b><span>đủ bộ toàn cảnh game thủ</span></div></div>
       </div>
       <div class="gprog" id="giftP">
-        <div class="gl" th:each="label : ${ {'Bộ mô hình', 'Bộ game thủ'} }">
-          <span class="gn" th:text="${label}"></span>
+        <div class="gl">
+          <span class="gn">Bộ mô hình</span>
+          <div class="slots" aria-hidden="true"><i class="sl s4"></i><i class="sl s4"></i><i class="sl s4"></i><i class="sl s5"></i><i class="sl s5"></i></div>
+          <b class="gc">0/5</b><div class="gm">Còn thiếu 3 thiệp 49k và 2 thiệp 99k</div>
+        </div>
+        <div class="gl">
+          <span class="gn">Bộ game thủ</span>
           <div class="slots" aria-hidden="true"><i class="sl s4"></i><i class="sl s4"></i><i class="sl s4"></i><i class="sl s5"></i><i class="sl s5"></i></div>
           <b class="gc">0/5</b><div class="gm">Còn thiếu 3 thiệp 49k và 2 thiệp 99k</div>
         </div>
@@ -84,28 +89,7 @@
       <div><i class="sic"><svg viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H3v1a4 4 0 0 0 4 4M17 5h4v1a4 4 0 0 1-4 4M12 13v4M8 21h8M9 17h6v4H9z"/></svg></i><b>Nhận quà</b>Mô hình đứng cạnh Idol + Suất thi đấu giải cộng đồng</div>
     </div>
   </div></section>
-  <section class="band shopband" id="canh"><div class="wrap" id="shopRows">
-    <div class="prow" th:each="row : ${catalog}" th:id="|catalog-${rowStat.index}|">
-      <div class="phead"><h2>
-        <svg class="ricon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h16v12H4zM2 5h20v3H2zM12 5v15m0-15C10 1 6 1 6 3s4 2 6 2c2-4 6-4 6-2s-4 2-6 2z"/></svg>
-        <span th:text="${row.title}"></span></h2>
-        <a href="#canh" class="pall" data-feature="Chọn thiệp">Xem tất cả <span>›</span></a>
-      </div>
-      <div class="ptrack-w">
-        <button class="par l" type="button" aria-label="Thẻ trước">‹</button>
-        <div class="ptrack">
-          <a class="pitem" th:each="item : ${row.items}" th:id="${item.image.isEmpty() ? 'nap' : 'card-' + item.image}"
-             th:href="${item.image.isEmpty() ? '#nap' : item.imagePath()}" th:attr="data-preview=${item.image.isEmpty() ? null : item.imagePath()},data-feature=${item.title}">
-            <span class="pbadge" th:unless="${item.badge.isEmpty()}" th:text="${item.badge}"></span>
-            <div class="pimg" th:unless="${item.image.isEmpty()}"><img loading="lazy" th:src="${item.imagePath()}" th:alt="${item.title}" width="400" height="500"></div>
-            <div class="pimg ptile" th:if="${item.image.isEmpty()}"><b>NẠP</b><span>THẺ CÀO</span><i>Viettel · Vina · Mobi · Garena</i><em>+ Chuyển khoản QR</em></div>
-            <div class="pt" th:text="${item.title}"></div><div class="ps" th:text="${item.description}"></div><div class="pp" th:text="${item.price}"></div>
-          </a>
-        </div>
-        <button class="par r" type="button" aria-label="Thẻ sau">›</button>
-      </div>
-    </div>
-  </div></section>
+  <section class="band shopband" id="canh"><div class="wrap" id="shopRows" aria-busy="true"><p role="status">Đang tải danh mục thiệp…</p></div></section>
   <section class="band" style="padding-top:0"><div class="wrap"><div class="seo" id="seo">
     <div class="seoin">
       <h2>THIỆP TẾT CHIBI CÙNG IDOL VANH VLOGS – <span>THIỆP TẾT IDOL</span></h2>
@@ -124,13 +108,32 @@
     <button class="seomore" id="seoB" type="button"><span>Xem thêm nội dung</span><svg width="18" height="18" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   </div></div></section>
 </div>
+<div id="card-picker" hidden>
+  <section class="band"><div class="wrap">
+    <h2 id="picker-heading" tabindex="-1">Chọn thiệp</h2>
+    <p class="lede">Một lưới chung cho mọi cảnh. Nhãn cam là cảnh đời thường, nhãn xanh là cảnh game thủ.</p>
+    <p id="picker-status" role="status"></p>
+    <button class="btn b2" id="picker-retry" type="button" hidden>Thử lại</button>
+    <div class="tiers" id="picker-tiers" role="group" aria-label="Gói thiệp"></div>
+    <div class="odds" id="picker-odds" hidden>
+      <b>Tỉ lệ ra thiệp</b><div class="bar" aria-hidden="true"><i></i><i></i></div>
+      <span class="t"></span>
+    </div>
+    <div class="grid" id="picker-grid"></div>
+  </div></section>
+  <div class="buybar" id="picker-buybar" hidden><div class="wrap">
+    <div class="info" id="picker-selection" aria-live="polite"></div>
+    <button class="btn b2" type="button" data-feature="Giỏ hàng" id="picker-add">Thêm vào giỏ</button>
+    <button class="btn b1" type="button" data-feature="Mua thiệp" id="picker-buy">Mua thiệp ngay</button>
+  </div></div>
+</div>
 </main>
 <footer id="cs-lien-he"><div class="wrap fgrid">
   <div class="fbrand">
     <div class="flogo"><span class="fmark">★</span>Thiệp Tết <b>Idol</b></div>
-    <p><b class="gold">Thiệp Tết Idol</b> <span id="ftA" th:text="${content.footerAbout}">Dự án hợp tác giữa DYN Việt Nam và Vanh Vlogs. Thiệp được thiết kế bởi DYN Việt Nam - có sự hỗ trợ từ AI.</span></p>
+    <p><b class="gold">Thiệp Tết Idol</b> <span id="ftA">Dự án hợp tác giữa DYN Việt Nam và Vanh Vlogs. Thiệp được thiết kế bởi DYN Việt Nam - có sự hỗ trợ từ AI.</span></p>
     <p id="ftO">Tỉ lệ ra thiệp game thủ sẽ thấp hơn tỉ lệ ra thiệp đời thường. Chúc bạn may mắn!</p>
-    <p id="ftW" th:text="${content.footerPrivacy}">Ảnh của bạn chỉ dùng để vẽ thiệp, đăng công khai khi bạn đồng ý.</p>
+    <p id="ftW">Ảnh của bạn chỉ dùng để vẽ thiệp, đăng công khai khi bạn đồng ý.</p>
     <div class="fsoc">
       <a data-c="yt" href="https://www.youtube.com/@vanhthitheo11" target="_blank" rel="noopener" aria-label="YouTube Vanh Vlogs"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3z"/></svg></a>
       <a data-c="tt" href="#" data-soon aria-label="TikTok"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.6 2h-3.4v13.3a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.4 6.4 0 1 0 5.4 6.3V8.6a8 8 0 0 0 4.6 1.5V6.7a4.6 4.6 0 0 1-4.6-4.7z"/></svg></a>
@@ -144,9 +147,9 @@
     <li><b>Group Facebook:</b> <a data-c="fbgroup" href="#" data-soon>Đang cập nhật</a></li>
   </ul></div>
   <div><h4>Thiệp Tết Vanh</h4><ul>
-    <li><a href="#canh" data-tier="29">Thiệp 29.000đ · khung bạc</a></li>
-    <li><a href="#canh" data-tier="49">Thiệp 49.000đ · khung vàng</a></li>
-    <li><a href="#canh" data-tier="99">Thiệp 99.000đ · khung holo</a></li>
+    <li><a href="#chon-thiep?goi=29">Thiệp 29.000đ · khung bạc</a></li>
+    <li><a href="#chon-thiep?goi=49">Thiệp 49.000đ · khung vàng</a></li>
+    <li><a href="#chon-thiep?goi=99">Thiệp 99.000đ · khung holo</a></li>
     <li><a href="#suu-tam">Bộ sưu tầm &amp; quà</a></li>
     <li><a href="#nap">Nạp tiền</a></li>
   </ul></div>
@@ -169,17 +172,39 @@
 <div class="float"><a href="#" id="chBtn" class="cb" title="Hỏi đáp và hỗ trợ" aria-label="Mở khung hỗ trợ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><svg class="cx" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="fl" id="chBtnL">Hỏi đáp</span></a><a href="#" id="totop" class="tt" title="Lên đầu trang" aria-label="Lên đầu trang"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 11l6-6 6 6"/></svg><span class="fl">Lên đầu</span></a><a data-c="zalo" href="#" data-soon class="zl" title="Chat Zalo" aria-label="Chat Zalo"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg><em>Zalo</em><span class="fl">Chat Zalo</span></a><a data-c="tel" href="#" data-soon class="ph" title="Gọi điện" aria-label="Gọi điện"><svg width="22" height="22" viewBox="0 0 24 24"><path fill="currentColor" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span class="fl">Gọi hotline</span></a></div>
 <div class="mnav">
   <a href="#home" data-v="home" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trang chủ</a>
-  <a href="#canh" data-v="canh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></svg>Chọn thiệp</a>
+  <a href="#chon-thiep" data-v="canh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></svg>Chọn thiệp</a>
   <a href="#suu-tam" data-v="suu-tam"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6L12 16.4 6.6 19.4l1.2-6L3.3 9.3l6.1-.7z"/></svg>Sưu tầm</a>
   <a href="#nap" data-v="nap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Nạp tiền</a>
 </div>
-<dialog id="pop" th:if="${content.popupEnabled && !content.popupItems.isEmpty()}" aria-label="Thông báo"><div class="in"><div id="popI" style="display:grid;gap:14px">
-      <a class="bn img" th:each="item : ${content.popupItems}" th:href="${item.link}">
-        <img th:src="${item.image}" th:alt="${item.alt}" width="1600" height="500">
-      </a>
-    </div>
+<dialog id="pop" aria-label="Thông báo"><div class="in"><div id="popI" style="display:grid;gap:14px"></div>
   <div class="pb"><button class="c" id="popc">Đóng</button><button class="o" id="poph">Tắt trong 1 giờ</button></div>
 </div></dialog>
+<dialog id="auth" aria-labelledby="auth-title">
+  <div class="dlg">
+    <button class="x" id="auth-close" type="button" aria-label="Đóng">×</button>
+    <h3 id="auth-title">Tài khoản Thiệp Tết Idol</h3>
+    <div class="atabs" role="group" aria-label="Thao tác tài khoản">
+      <button type="button" data-auth-mode="in" aria-pressed="true">Đăng nhập</button>
+      <button type="button" data-auth-mode="up" aria-pressed="false">Đăng ký</button>
+    </div>
+    <form id="auth-form">
+      <div id="auth-display-field" hidden><label for="auth-display">Tên hiển thị</label>
+        <input id="auth-display" name="displayName" autocomplete="nickname" placeholder="VD: Sơn Phạm" maxlength="80">
+      </div>
+      <label for="auth-username">Tên đăng nhập</label>
+      <input id="auth-username" name="username" autocomplete="username" placeholder="VD: sonpham99"
+             minlength="4" maxlength="30" pattern="[a-zA-Z0-9._]{4,30}" required>
+      <label for="auth-password">Mật khẩu</label>
+      <input id="auth-password" name="password" type="password" autocomplete="current-password" required>
+      <div id="auth-confirm-field" hidden><label for="auth-confirm">Nhập lại mật khẩu</label>
+        <input id="auth-confirm" type="password" autocomplete="new-password">
+      </div>
+      <p id="auth-error" role="alert"></p>
+      <button class="btn b1" type="submit" id="auth-submit">Đăng nhập</button>
+    </form>
+  </div>
+</dialog>
+<div class="toast" id="auth-toast" role="status"></div>
 <dialog id="notice" aria-labelledby="notice-title">
   <div class="dlg">
     <form method="dialog"><button class="x" type="submit" aria-label="Đóng">×</button></form>
@@ -188,6 +213,51 @@
     <p id="notice-description"></p>
   </div>
 </dialog>
-<div class="toast" id="toast" role="status"></div>
+<dialog id="scene-preview" aria-labelledby="scene-preview-title">
+  <div class="dlg">
+    <form method="dialog"><button class="x" type="submit" aria-label="Đóng ảnh xem trước">×</button></form>
+    <div class="reveal">
+      <h3 id="scene-preview-title"></h3><p class="note"></p>
+      <div class="card"><div class="art"><img alt="" width="400" height="500"></div></div>
+      <p class="pvn"></p>
+      <div class="pvb"><button class="btn b2" type="button" data-feature="Giỏ hàng">Thêm vào giỏ</button>
+      <button class="btn b1" type="button" data-feature="Mua thiệp">Mua thiệp ngay</button></div>
+    </div>
+  </div>
+</dialog>
+<template id="picker-tier-template">
+  <button class="tier" type="button" aria-pressed="false">
+    <div><span class="s"></span><div class="p"></div></div><small><span></span><br><span></span></small>
+  </button>
+</template>
+<template id="picker-scene-template">
+  <button class="sc pick" type="button">
+    <span class="art"><img width="400" height="500" alt="" loading="lazy"><span class="scene-fallback" hidden>Đang cập nhật ảnh</span></span>
+    <span class="pv">Xem trước</span>
+    <span class="m"><span class="tag"></span><span class="n"></span><span class="st"></span></span>
+  </button>
+</template>
+<template id="product-row-template">
+    <div class="prow">
+      <div class="phead"><h2>
+        <svg class="ricon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h16v12H4zM2 5h20v3H2zM12 5v15m0-15C10 1 6 1 6 3s4 2 6 2c2-4 6-4 6-2s-4 2-6 2z"/></svg>
+        <span></span></h2>
+        <a href="#chon-thiep" class="pall">Xem tất cả <span>›</span></a>
+      </div>
+      <div class="ptrack-w">
+        <button class="par l" type="button" aria-label="Thẻ trước">‹</button>
+        <div class="ptrack"></div>
+        <button class="par r" type="button" aria-label="Thẻ sau">›</button>
+      </div>
+    </div>
+</template>
+<template id="product-template">
+    <a class="pitem">
+      <span class="pbadge" hidden></span>
+      <div class="pimg"><img loading="lazy" alt="" width="400" height="500"></div>
+      <div class="pimg ptile" hidden><b>NẠP</b><span>THẺ CÀO</span><i>Viettel · Vina · Mobi · Garena</i><em>+ Chuyển khoản QR</em></div>
+      <div class="pt"></div><div class="ps"></div><div class="pp"></div>
+    </a>
+</template>
 </body>
 </html>
