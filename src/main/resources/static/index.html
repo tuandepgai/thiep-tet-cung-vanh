@@ -11,7 +11,9 @@
 <link rel="stylesheet" href="/assets/account.css">
 <script defer src="/assets/home.js"></script>
 <link rel="stylesheet" href="/assets/checkout.css">
+<link rel="stylesheet" href="/assets/topup.css">
 <script defer src="/assets/account.js"></script>
+<script defer src="/assets/topup.js"></script>
 <script defer src="/assets/checkout.js"></script>
 <script defer src="/assets/card-picker.js"></script>
 <script defer src="/assets/hoa-roi.js"></script>
@@ -31,7 +33,7 @@
       <a href="#home" data-v="home" class="on" aria-current="page">Trang chủ</a>
       <a href="#chon-thiep" data-v="canh">Chọn thiệp</a>
       <a href="#suu-tam" data-v="suu-tam">Bộ sưu tầm</a>
-      <a href="#nap" data-v="nap">Nạp tiền</a>
+      <a href="#nap-tien" data-v="nap">Nạp tiền</a>
       <a href="#cs-huong-dan" data-v="cs-huong-dan">Hướng dẫn mua</a>
       <a href="#cs-lien-he" data-v="cs-lien-he">Liên hệ</a>
     </nav></div></div>
@@ -129,6 +131,63 @@
     <button class="btn b1" type="button" id="picker-buy">Mua thiệp ngay</button>
   </div></div>
 </div>
+<section class="band" id="topup-page" hidden>
+  <div class="wrap">
+    <h2>Nạp tiền</h2>
+    <p id="topup-status" role="status"></p>
+    <button class="btn b1" id="topup-login" type="button" hidden>Đăng nhập để nạp tiền</button>
+    <div id="topup-content" hidden>
+      <p class="topup-balance">Số dư hiện tại <strong id="topup-balance"></strong></p>
+      <div class="two">
+        <div class="box topup-transfer">
+          <h3>Chuyển khoản QR, tự cộng 24/7</h3>
+          <p id="topup-method-status"></p>
+          <form id="topup-form" hidden>
+            <label for="topup-amount">Số tiền nạp (đ)</label>
+            <input id="topup-amount" type="number" min="10000" max="1000000" step="1" value="50000" required>
+            <div class="topup-presets" aria-label="Số tiền gợi ý">
+              <button type="button" class="btn b2" data-topup-amount="20000">20.000đ</button>
+              <button type="button" class="btn b2" data-topup-amount="50000">50.000đ</button>
+              <button type="button" class="btn b2" data-topup-amount="100000">100.000đ</button>
+              <button type="button" class="btn b2" data-topup-amount="200000">200.000đ</button>
+            </div>
+            <button id="topup-create" class="btn b1" type="submit">Tạo mã QR</button>
+          </form>
+          <div id="topup-pending" tabindex="-1" hidden>
+            <div class="topup-transfer-card">
+              <img id="topup-qr-image" width="124" height="124" alt="Mã QR chuyển khoản" referrerpolicy="no-referrer" hidden>
+              <div class="topup-transfer-info">
+                <p id="topup-qr-owner" hidden><strong id="topup-qr-name"></strong></p>
+                <p>Mã nạp <strong id="topup-reference"></strong></p>
+                <p>Số tiền <strong id="topup-pending-amount"></strong></p>
+                <p id="topup-qr" hidden>Tài khoản <strong id="topup-qr-account"></strong> <span class="topup-qr-bin">(BIN <span id="topup-qr-bin"></span>)</span></p>
+              </div>
+            </div>
+            <div class="topup-transfer-actions">
+              <button id="topup-confirm" type="button" class="btn b1">Xác nhận nạp thử</button>
+              <button id="topup-new" type="button" class="btn b2">Tạo mã nạp khác</button>
+            </div>
+          </div>
+          <p id="topup-action-status" role="alert"></p>
+          <section class="topup-history" aria-labelledby="topup-history-title">
+            <h3 id="topup-history-title">Lịch sử nạp</h3>
+            <p id="topup-empty">Chưa có giao dịch nạp.</p>
+            <table class="topup-table" id="topup-table" hidden>
+              <thead><tr><th scope="col">Thời gian</th><th scope="col">Cách nạp</th><th scope="col">Số tiền</th></tr></thead>
+              <tbody id="topup-rows"></tbody>
+            </table>
+          </section>
+        </div>
+        <div class="box">
+          <h3>Nạp bằng thẻ cào</h3>
+          <p>Viettel, Vinaphone, Mobifone và Garena.</p>
+          <p>Mệnh giá 20.000đ, 50.000đ, 100.000đ và 200.000đ.</p>
+          <p>Đang chờ kết nối đối tác xử lý thẻ.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 </main>
 <footer id="cs-lien-he"><div class="wrap fgrid">
   <div class="fbrand">
@@ -153,7 +212,7 @@
     <li><a href="#chon-thiep?goi=49">Thiệp 49.000đ · khung vàng</a></li>
     <li><a href="#chon-thiep?goi=99">Thiệp 99.000đ · khung holo</a></li>
     <li><a href="#suu-tam">Bộ sưu tầm &amp; quà</a></li>
-    <li><a href="#nap">Nạp tiền</a></li>
+    <li><a href="#nap-tien">Nạp tiền</a></li>
   </ul></div>
   <div><h4>Thông tin liên hệ</h4><ul>
     <li><b>Website:</b> <span data-c="web">Đang cập nhật</span></li>
@@ -176,7 +235,7 @@
   <a href="#home" data-v="home" class="on" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Trang chủ</a>
   <a href="#chon-thiep" data-v="canh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/></svg>Chọn thiệp</a>
   <a href="#suu-tam" data-v="suu-tam"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.1 1.2 6L12 16.4 6.6 19.4l1.2-6L3.3 9.3l6.1-.7z"/></svg>Sưu tầm</a>
-  <a href="#nap" data-v="nap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Nạp tiền</a>
+  <a href="#nap-tien" data-v="nap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Nạp tiền</a>
 </div>
 <dialog id="pop" aria-label="Thông báo"><div class="in"><div id="popI" style="display:grid;gap:14px"></div>
   <div class="pb"><button class="c" id="popc">Đóng</button><button class="o" id="poph">Tắt trong 1 giờ</button></div>
@@ -234,6 +293,7 @@
     <h3 id="checkout-payment-title">Thanh toán</h3>
     <p id="checkout-status" role="status"></p>
     <button id="checkout-login" class="btn b1" type="button" hidden>Đăng nhập để thanh toán</button>
+      <a id="checkout-topup" class="btn b2" href="#nap-tien" hidden>Nạp tiền</a>
     <form id="checkout-form" novalidate hidden>
       <ul id="checkout-quote-lines" class="checkout-lines"></ul>
       <p class="checkout-total">Tổng cộng <strong id="checkout-total"></strong></p>
@@ -262,6 +322,16 @@
     </form>
   </div>
 </dialog>
+<dialog id="topup-success" aria-labelledby="topup-success-title" aria-describedby="topup-success-details">
+  <div class="dlg">
+    <h3 id="topup-success-title">Nạp tiền thành công</h3>
+    <div id="topup-success-details">
+      <p>Đã cộng <strong id="topup-success-amount"></strong> vào ví.</p>
+      <p>Số dư hiện tại <strong id="topup-success-balance"></strong></p>
+    </div>
+    <form method="dialog"><button type="submit" class="btn b1" autofocus>Đóng</button></form>
+  </div>
+</dialog>
 <div class="toast" id="checkout-toast" role="status"></div>
 <dialog id="scene-preview" aria-labelledby="scene-preview-title">
   <div class="dlg">
@@ -270,7 +340,7 @@
       <h3 id="scene-preview-title"></h3><p class="note"></p>
       <div class="card"><div class="art"><img alt="" width="400" height="500"></div></div>
       <p class="pvn"></p>
-      <button class="btn b2" id="picker-preview-select" type="button" hidden>Chọn cảnh này</button>
+      <a class="btn b1" id="picker-preview-select" hidden>Chọn cảnh</a>
       <div class="pvb"><button class="btn b2" type="button" data-checkout-action="add">Thêm vào giỏ</button>
       <button class="btn b1" type="button" data-checkout-action="buy">Mua thiệp ngay</button></div>
     </div>

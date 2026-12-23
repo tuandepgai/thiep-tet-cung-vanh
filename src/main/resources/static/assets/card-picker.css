@@ -54,11 +54,14 @@ html.dark #card-picker .tier .p, html.dark #card-picker .tier .s, html.dark #car
 #picker-status:empty { display: none; }
 #picker-odds i:first-child { background: var(--life); }
 #picker-odds i:last-child { background: var(--ff); }
-#scene-preview { width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 24px); }
+#scene-preview { width: min(560px, calc(100% - 24px)); max-height: calc(100dvh - 24px); }
 #scene-preview .reveal { text-align: center; }
+#scene-preview .note { margin: 14px 0 0; }
 #scene-preview .reveal .card { width: min(300px, 80%); margin: 10px auto; overflow: hidden; border-radius: 16px; }
 #scene-preview .art { max-height: 48dvh; }
 #scene-preview .art img { object-fit: contain; }
+#scene-preview .pvn { font-size: 14px; }
+#scene-preview .pvb .btn { min-width: 0; padding-inline: 10px; }
 #card-picker .buybar { bottom: 0; background: var(--card); }
 #card-picker .btn:disabled { cursor: not-allowed; }
 @media (max-width: 860px) {

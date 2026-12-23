@@ -142,6 +142,7 @@
         for (const field of requiredFields.keys()) showFieldError(field, '');
         form.hidden = true;
         login.hidden = true;
+        byId('checkout-topup').hidden = true;
         status.textContent = 'Đang tính tổng tiền…';
         paymentDialog.showModal();
         try {
@@ -171,6 +172,7 @@
             status.textContent = !data.walletAvailable ? 'Chưa mở thu tiền vì bước xác minh ảnh chưa khả dụng.'
                 : data.balanceVnd < data.totalVnd ? 'Số dư chưa đủ để thanh toán.' : '';
             confirm.disabled = !data.walletAvailable || data.balanceVnd < data.totalVnd;
+            byId('checkout-topup').hidden = data.balanceVnd >= data.totalVnd;
             form.hidden = false;
         } catch (error) {
             if (version === quoteVersion && paymentDialog.open) status.textContent = error.message;
@@ -198,6 +200,7 @@
         paymentDialog.close();
         document.querySelector('#authBox [data-auth="in"]').click();
     });
+    byId('checkout-topup').addEventListener('click', () => paymentDialog.close());
 
     function clearPhotoPreview() {
         if (previewUrl) URL.revokeObjectURL(previewUrl);

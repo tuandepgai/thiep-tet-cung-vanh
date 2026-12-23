@@ -113,3 +113,23 @@ CREATE TABLE IF NOT EXISTS wallet_payments (
     FOREIGN KEY (order_id) REFERENCES checkout_orders(id),
     FOREIGN KEY (username) REFERENCES customer_wallets(username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS wallet_topups (
+    reference VARCHAR(34) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    username VARCHAR(30) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    idempotency_key CHAR(36) NOT NULL,
+    amount_vnd BIGINT NOT NULL CHECK (amount_vnd > 0),
+    status VARCHAR(16) NOT NULL,
+    balance_after_vnd BIGINT,
+    created_at TIMESTAMP(6) NOT NULL,
+    credited_at TIMESTAMP(6),
+    UNIQUE (username, idempotency_key),
+    INDEX idx_wallet_topup_history (username, created_at),
+    FOREIGN KEY (username) REFERENCES customer_wallets(username)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS wallet_sepay_receipts (
+    transaction_id BIGINT PRIMARY KEY,
+    top_up_reference VARCHAR(34) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
+    FOREIGN KEY (top_up_reference) REFERENCES wallet_topups(reference)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

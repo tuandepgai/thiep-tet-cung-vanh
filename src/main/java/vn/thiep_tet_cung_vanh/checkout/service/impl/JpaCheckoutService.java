@@ -89,7 +89,7 @@ class JpaCheckoutService implements CheckoutService {
         byte[] raw = readPortrait(portrait);
         String fingerprint = fingerprint(request, raw);
         // Khóa tài khoản để tuần tự hóa trừ tiền, cấp vòng quay và kiểm tra yêu cầu gửi lại.
-        accounts.lockForCheckout(username).orElseThrow(() -> conflict("Tài khoản hiện không khả dụng."));
+        accounts.lockForWalletUpdate(username).orElseThrow(() -> conflict("Tài khoản hiện không khả dụng."));
         var existing = orders.findByUsernameAndIdempotencyKey(username, request.idempotencyKey().toString());
         if (existing.isPresent()) {
             var order = existing.get();

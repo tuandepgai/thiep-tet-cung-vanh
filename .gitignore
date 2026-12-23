@@ -20,6 +20,7 @@ bin/
 
 ### IntelliJ IDEA ###
 .idea
+.run/*.local.run.xml
 *.iws
 *.iml
 *.ipr

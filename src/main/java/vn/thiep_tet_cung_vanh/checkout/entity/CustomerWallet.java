@@ -20,4 +20,6 @@ public class CustomerWallet {
     public long balanceVnd() { return balanceVnd; }
 
     public void debit(long amount) { balanceVnd -= amount; }
+
+    public void credit(long amount) { balanceVnd = Math.addExact(balanceVnd, amount); }
 }

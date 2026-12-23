@@ -1,5 +1,6 @@
 (() => {
     const page = document.querySelector('#card-picker');
+    const topup = document.querySelector('#topup-page');
     const home = document.querySelector('#v-home');
     const tiers = document.querySelector('#picker-tiers');
     const grid = document.querySelector('#picker-grid');
@@ -10,13 +11,19 @@
     const selection = document.querySelector('#picker-selection');
     const preview = document.querySelector('#scene-preview');
     const previewSelect = document.querySelector('#picker-preview-select');
+    const previewActions = preview.querySelector('.pvb');
+    const previewCard = preview.querySelector('.reveal .card');
+    const previewImage = previewCard.querySelector('img');
     const homeTitle = document.title;
     const pickerRoute = '#chon-thiep';
     const currency = new Intl.NumberFormat('vi-VN');
     let catalog;
+    let catalogRequest;
     let loading = false;
     let activePackage;
     let pickedScene;
+    let previewAnimation;
+    let previewItem;
 
     const price = item => currency.format(item.priceVnd) + 'đ';
     const stars = count => '★'.repeat(count);
@@ -59,20 +66,44 @@
         updateSelection();
     }
 
-    function openPreview(scene) {
-        const starCount = stars(scene.rare ? activePackage.maxStars : activePackage.minStars);
-        const image = preview.querySelector('img');
-        preview.querySelector('h3').textContent = scene.title;
-        preview.querySelector('.note').textContent = category(scene) + ' · ' + starCount + ' · gói ' + price(activePackage);
-        preview.querySelector('.pvn').textContent = activePackage.randomDraw
-            ? 'Gói ' + price(activePackage) + ' quay ngẫu nhiên một cảnh bạn chưa có.'
-            : 'Gói ' + price(activePackage) + ' cho bạn tự chọn đúng cảnh này.';
-        image.hidden = false;
-        image.onerror = () => { image.hidden = true; };
-        image.src = imageUrl(scene, activePackage);
-        image.alt = scene.title;
-        previewSelect.hidden = activePackage.randomDraw;
+    function animatePreviewFromCenter() {
+        previewAnimation?.cancel();
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const dialog = preview.getBoundingClientRect();
+        const card = previewCard.getBoundingClientRect();
+        const offsetX = dialog.left + dialog.width / 2 - (card.left + card.width / 2);
+        const offsetY = dialog.top + dialog.height / 2 - (card.top + card.height / 2);
+        previewAnimation = previewCard.animate([
+            {transform: `translate(${offsetX}px, ${offsetY}px) scale(.28)`, opacity: .35},
+            {transform: 'none', opacity: 1}
+        ], {duration: 550, easing: 'cubic-bezier(.18, .72, .28, 1)'});
+    }
+
+    function openPreview(cardPackage, scene, product) {
+        const title = scene?.title || product.title;
+        const starCount = stars(scene?.rare ? cardPackage.maxStars : cardPackage.minStars);
+        preview.querySelector('h3').textContent = title;
+        preview.querySelector('.note').textContent = (scene ? category(scene) : cardPackage.label)
+            + ' · ' + starCount + ' · gói ' + price(cardPackage);
+        preview.querySelector('.pvn').textContent = cardPackage.randomDraw
+            ? 'Gói ' + price(cardPackage) + ' quay ngẫu nhiên một cảnh bạn chưa có.'
+            : scene ? 'Gói ' + price(cardPackage) + ' cho bạn tự chọn đúng cảnh này. ' + cardPackage.label + '.'
+                : cardPackage.description;
+        previewImage.hidden = false;
+        previewImage.onerror = () => { previewImage.hidden = true; };
+        previewImage.src = scene ? imageUrl(scene, cardPackage) : product.image;
+        previewImage.alt = title;
+        previewItem = cardPackage.randomDraw || scene ? {
+            packageCode: cardPackage.code,
+            sceneCode: cardPackage.randomDraw ? null : scene.code,
+            title: cardPackage.randomDraw ? cardPackage.label : title
+        } : null;
+        previewActions.hidden = !previewItem;
+        previewSelect.hidden = Boolean(previewItem);
+        if (!previewItem) previewSelect.href = product.pickerHref;
         preview.showModal();
+        animatePreviewFromCenter();
     }
 
     function renderScenes() {
@@ -101,7 +132,7 @@
             selectButton.addEventListener('click', () => selectScene(scene, tile));
             previewButton.addEventListener('click', () => {
                 if (!activePackage.randomDraw) selectScene(scene, tile);
-                openPreview(scene);
+                openPreview(activePackage, scene);
             });
             return tile;
         });
@@ -141,15 +172,39 @@
         renderPackage();
     }
 
+    function fetchCatalog() {
+        catalogRequest ||= fetch('/api/catalog').then(response => {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+        }).catch(error => {
+            catalogRequest = undefined;
+            throw error;
+        });
+        return catalogRequest;
+    }
+
+    async function openHomePreview({detail: product}) {
+        const hash = location.hash;
+        const selection = new URLSearchParams(product.pickerHref.split('?')[1]);
+        try {
+            const available = await fetchCatalog();
+            if (location.hash !== hash) return;
+            const cardPackage = available.packages.find(item => String(item.code) === selection.get('goi'));
+            const scene = available.scenes.find(item => item.code === selection.get('canh'));
+            if (cardPackage && (!selection.has('canh') || scene)) openPreview(cardPackage, scene, product);
+            else product.showFallback();
+        } catch {
+            if (location.hash === hash) product.showFallback();
+        }
+    }
+
     async function loadCatalog() {
         if (loading) return;
         loading = true;
         retry.hidden = true;
         status.textContent = 'Đang tải gói thiệp và cảnh…';
         try {
-            const response = await fetch('/api/catalog');
-            if (!response.ok) throw new Error('HTTP ' + response.status);
-            catalog = await response.json();
+            catalog = await fetchCatalog();
             const template = document.querySelector('#picker-tier-template');
             const buttons = catalog.packages.map(item => {
                 const button = template.content.firstElementChild.cloneNode(true);
@@ -176,6 +231,7 @@
             restoreSelection();
         } catch {
             catalog = undefined;
+            catalogRequest = undefined;
             status.textContent = 'Chưa tải được danh sách gói và cảnh.';
             retry.hidden = false;
         } finally {
@@ -184,24 +240,28 @@
     }
 
     function route() {
-        const isPicker = location.hash.split('?')[0] === pickerRoute;
-        const changed = page.hidden === isPicker;
-        home.hidden = isPicker;
+        const hash = location.hash.split('?')[0];
+        const isPicker = hash === pickerRoute;
+        const isTopup = hash === '#nap-tien';
+        const changed = page.hidden === isPicker || topup.hidden === isTopup;
+        home.hidden = isPicker || isTopup;
         page.hidden = !isPicker;
+        topup.hidden = !isTopup;
         document.body.classList.toggle('canh', isPicker);
-        document.title = isPicker ? 'Chọn thiệp | Thiệp Tết Idol' : homeTitle;
-        document.querySelectorAll('[data-v="home"], [data-v="canh"]').forEach(link => {
-            const active = link.dataset.v === (isPicker ? 'canh' : 'home');
+        document.title = isPicker ? 'Chọn thiệp | Thiệp Tết Idol' : isTopup ? 'Nạp tiền | Thiệp Tết Idol' : homeTitle;
+        document.querySelectorAll('[data-v="home"], [data-v="canh"], [data-v="nap"]').forEach(link => {
+            const active = link.dataset.v === (isPicker ? 'canh' : isTopup ? 'nap' : 'home');
             link.classList.toggle('on', active);
             if (active) link.setAttribute('aria-current', 'page');
             else link.removeAttribute('aria-current');
         });
         if (changed) {
-            if (isPicker) window.scrollTo(0, 0);
+            if (isPicker || isTopup) window.scrollTo(0, 0);
             else document.getElementById(location.hash.slice(1))?.scrollIntoView();
         }
+        const popup = document.querySelector('#pop');
+        if ((isPicker || isTopup) && popup.open) popup.close();
         if (isPicker) {
-            if (document.querySelector('#pop').open) document.querySelector('#pop').close();
             if (catalog) restoreSelection();
             else loadCatalog();
         } else if (preview.open) {
@@ -209,25 +269,31 @@
         }
     }
 
-    function checkout(action) {
-        if (!activePackage || (!activePackage.randomDraw && !pickedScene)) return;
+    function checkout(action, item) {
         if (preview.open) preview.close();
-        window.dispatchEvent(new CustomEvent('checkout:selection', {detail: {
-            action,
-            item: {
-                packageCode: activePackage.code,
-                sceneCode: activePackage.randomDraw ? null : pickedScene.code,
-                title: activePackage.randomDraw ? activePackage.label : pickedScene.title
-            }
-        }}));
+        window.dispatchEvent(new CustomEvent('checkout:selection', {detail: {action, item}}));
     }
-    document.querySelector('#picker-add').addEventListener('click', () => checkout('add'));
-    document.querySelector('#picker-buy').addEventListener('click', () => checkout('buy'));
+
+    function checkoutSelection(action) {
+        if (!activePackage || (!activePackage.randomDraw && !pickedScene)) return;
+        checkout(action, {
+            packageCode: activePackage.code,
+            sceneCode: activePackage.randomDraw ? null : pickedScene.code,
+            title: activePackage.randomDraw ? activePackage.label : pickedScene.title
+        });
+    }
+
+    document.querySelector('#picker-add').addEventListener('click', () => checkoutSelection('add'));
+    document.querySelector('#picker-buy').addEventListener('click', () => checkoutSelection('buy'));
+    preview.addEventListener('close', () => previewAnimation?.cancel());
     previewSelect.addEventListener('click', () => preview.close());
-    preview.querySelectorAll('[data-checkout-action]').forEach(button => {
-        button.addEventListener('click', () => checkout(button.dataset.checkoutAction));
+    previewActions.querySelectorAll('[data-checkout-action]').forEach(button => {
+        button.addEventListener('click', () => {
+            if (previewItem) checkout(button.dataset.checkoutAction, previewItem);
+        });
     });
     retry.addEventListener('click', loadCatalog);
+    window.addEventListener('card-preview:home', openHomePreview);
     window.addEventListener('hashchange', route);
     route();
 })();

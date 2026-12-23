@@ -14,5 +14,5 @@ import vn.thiep_tet_cung_vanh.account.entity.CustomerAccount;
 public interface CustomerAccountRepository extends JpaRepository<CustomerAccount, String> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT account FROM CustomerAccount account WHERE account.username = :username")
-    Optional<CustomerAccount> lockForCheckout(@Param("username") String username);
+    Optional<CustomerAccount> lockForWalletUpdate(@Param("username") String username);
 }

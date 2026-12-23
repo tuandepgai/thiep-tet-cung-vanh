@@ -31,6 +31,46 @@ server.address=127.0.0.1
 app.checkout.local-portrait-verification=true
 ```
 
+## Nạp tiền
+
+Trang [Nạp tiền](http://localhost:8080/#nap-tien) hiển thị số dư và lịch sử của tài khoản đang đăng nhập qua `GET /api/topups`. Để thử nạp trên máy phát triển, thêm `app.wallet.local-topup=true` vào `.mysql-local/checkout.properties` cùng với `server.address=127.0.0.1`. Tạo mã nạp thử, sau đó xác nhận để cộng số dư trong MySQL. Một mã giao dịch chỉ được cộng một lần.
+
+### Kiểm thử nạp ví bằng QR và webhook SePay trên máy local
+
+Chạy ứng dụng với cấu hình dưới đây trong PowerShell. Cổng 8081 có thể chạy song song với bản debug ở 8080. Chế độ demo chỉ lắng nghe ở loopback. Dùng tài khoản ngân hàng mẫu và không chuyển tiền thật.
+
+```powershell
+$env:SEPAY_ENABLED = 'true'
+$env:SEPAY_DEMO = 'true'
+$env:SEPAY_BANK_BIN = '970436'
+$env:SEPAY_ACCOUNT_NUMBER = '0000000000'
+$env:SEPAY_ACCOUNT_NAME = 'TAI KHOAN TEST'
+$env:SEPAY_WEBHOOK_KEY = 'local-sepay-test-key-2026-only-use-on-loopback'
+.\gradlew.bat bootRun --args="--server.address=127.0.0.1 --server.port=8081 --app.wallet.local-topup=false"
+```
+
+Đăng nhập tại [Nạp tiền local](http://127.0.0.1:8081/#nap-tien), nhập 50.000đ rồi bấm **Tạo mã QR**. Sao chép mã giao dịch vào lệnh sau. Nếu dùng số tiền khác, sửa `transferAmount` cho khớp.
+
+```powershell
+$napReference = Read-Host 'Nhap ma giao dich TTV tren web'
+$napPayload = @{
+    id = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+    accountNumber = '0000000000'
+    content = $napReference
+    transferType = 'in'
+    transferAmount = 50000
+} | ConvertTo-Json
+$napHeaders = @{ Authorization = 'Apikey local-sepay-test-key-2026-only-use-on-loopback' }
+$napUrl = 'http://127.0.0.1:8081/api/webhooks/sepay'
+Invoke-RestMethod $napUrl -Method Post -Headers $napHeaders -ContentType 'application/json' -Body $napPayload
+```
+
+Sau khi nhận `success: true`, trang tự cập nhật số dư và trạng thái trong khoảng 5 giây. Gửi lại lệnh cuối với cùng payload để kiểm tra số dư chỉ tăng một lần. Với một mã nạp mới đang chờ, gửi sai số tiền sẽ trả HTTP 409 và giữ nguyên số dư. Gửi sai khóa sẽ trả HTTP 401.
+
+Khi thử tích hợp thật, dùng thông tin tài khoản đã liên kết trong SePay và khóa webhook riêng qua biến môi trường. Trong SePay, chọn sự kiện **Có tiền vào**, định dạng JSON và xác thực **API Key**. Đặt URL thành địa chỉ HTTPS công khai của endpoint `/api/webhooks/sepay`. [Tài liệu webhook SePay](https://docs.sepay.vn/tich-hop-webhooks.html)
+
+Nạp thử chỉ phục vụ kiểm thử ví cục bộ. QR chuyển khoản và thẻ cào cần cấu hình đối tác thanh toán trước khi nhận tiền thật.
+
 ## Chạy với MySQL
 
 Mở Docker Desktop, chờ Docker Engine chạy, rồi chạy từ thư mục dự án. Terminal cần dùng JDK 21.

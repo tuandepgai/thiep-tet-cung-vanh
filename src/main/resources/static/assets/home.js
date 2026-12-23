@@ -91,7 +91,8 @@ function setupPopup(popup) {
     popup.addEventListener('click', event => {
         if (event.target === popup || event.target.closest('a')) popup.close();
     });
-    if (!location.hash.startsWith('#chon-thiep') && Date.now() >= Number(getPreference(popupPreference))) {
+    if (!location.hash.startsWith('#chon-thiep') && location.hash !== '#nap-tien'
+            && Date.now() >= Number(getPreference(popupPreference))) {
         popup.showModal();
     }
 }
@@ -146,11 +147,18 @@ document.addEventListener('click', event => {
     const href = control.getAttribute('href');
     const hashTarget = href?.split('?')[0];
     const unknownAnchor = hashTarget?.startsWith('#') && hashTarget.length > 1
-        && hashTarget !== '#chon-thiep' && !document.getElementById(hashTarget.slice(1));
-    if (image || feature || control.matches('#topup, #chBtn, [data-soon]')
+        && !['#chon-thiep', '#nap-tien'].includes(hashTarget) && !document.getElementById(hashTarget.slice(1));
+    if (image || feature || control.matches('#chBtn, [data-soon]')
             || unknownAnchor) {
         event.preventDefault();
         const title = feature || control.title || control.getAttribute('aria-label') || control.textContent.trim();
+        if (image && control.dataset.pickerHref) {
+            window.dispatchEvent(new CustomEvent('card-preview:home', {detail: {
+                title, image, pickerHref: control.dataset.pickerHref,
+                showFallback: () => showNotice(title, 'Bạn đang xem ảnh thiệp mẫu.', image, control.dataset.pickerHref)
+            }}));
+            return;
+        }
         showNotice(title, image ? 'Bạn đang xem ảnh thiệp mẫu.' : 'Tính năng này chưa mở.', image, control.dataset.pickerHref);
     }
 });
@@ -213,7 +221,7 @@ search.closest('.srch').addEventListener('focusout', event => {
 function mediaLink(item, className) {
     const link = document.createElement('a');
     link.className = className;
-    const href = item.link === '#canh' ? '#chon-thiep' : item.link;
+    const href = item.link === '#canh' ? '#chon-thiep' : item.link === '#nap' ? '#nap-tien' : item.link;
     const target = new URL(href, location.origin);
     if (target.protocol === 'https:' || target.origin === location.origin && target.protocol === location.protocol) {
         link.href = href;
@@ -271,12 +279,10 @@ function productCard(item) {
         preview.dataset.preview = item.imageUrl;
         preview.dataset.pickerHref = action.getAttribute('href');
     } else {
-        card.id = 'nap';
         preview.hidden = true;
         card.querySelector('.ptile').hidden = false;
-        action.href = '#nap';
+        action.href = '#nap-tien';
         action.textContent = 'Nạp tiền ›';
-        action.dataset.feature = 'Nạp tiền';
     }
     return card;
 }

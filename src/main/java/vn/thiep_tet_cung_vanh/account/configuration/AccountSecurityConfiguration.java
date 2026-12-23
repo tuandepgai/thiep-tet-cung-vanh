@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -23,8 +24,10 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.NullSecurityContextRepository;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.savedrequest.NullRequestCache;
 import vn.thiep_tet_cung_vanh.account.repository.CustomerAccountRepository;
+import vn.thiep_tet_cung_vanh.topup.controller.SepayWebhookController;
 
 @Configuration(proxyBeanMethods = false)
 class AccountSecurityConfiguration {
@@ -65,14 +68,16 @@ class AccountSecurityConfiguration {
         }
         return http
                 .authorizeHttpRequests(routes -> routes
-                        .requestMatchers("/api/checkout/**", "/api/checkout").hasRole("CUSTOMER")
+                        .requestMatchers("/api/checkout/**", "/api/checkout", "/api/topups/**", "/api/topups")
+                        .hasRole("CUSTOMER")
                         .anyRequest().permitAll())
                 .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, exception) ->
                         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED)))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .securityContext(security -> security.securityContextRepository(new NullSecurityContextRepository()))
                 .requestCache(cache -> cache.requestCache(new NullRequestCache()))
-                .csrf(settings -> settings.csrfTokenRepository(csrf))
+                .csrf(settings -> settings.csrfTokenRepository(csrf).ignoringRequestMatchers(
+                        PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, SepayWebhookController.PATH)))
                 .logout(AbstractHttpConfigurer::disable)
                 .build();
     }
