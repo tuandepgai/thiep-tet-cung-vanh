@@ -39,7 +39,7 @@ class JpaAccountService implements AccountService {
     }
 
     @Override
-    public AuthenticatedAccount register(RegistrationRequest input) {
+    public AccountView register(RegistrationRequest input) {
         String username = normalize(input.username());
         String displayName = input.displayName() == null ? "" : input.displayName().strip();
         String password = input.password();
@@ -70,7 +70,7 @@ class JpaAccountService implements AccountService {
     }
 
     @Override
-    public AuthenticatedAccount login(LoginRequest input) {
+    public AccountView login(LoginRequest input) {
         String username = normalize(input.username());
         String password = input.password();
         if (!USERNAME.matcher(username).matches() || password == null || password.isEmpty()
@@ -85,12 +85,11 @@ class JpaAccountService implements AccountService {
         return accounts.findById(username).map(account -> new AccountView(account.username(), account.displayName()));
     }
 
-    private AuthenticatedAccount authenticate(String username, String password) {
+    private AccountView authenticate(String username, String password) {
         var authentication = authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(username, password));
-        var account = findAccount(authentication.getName())
+        return findAccount(authentication.getName())
                 .orElseThrow(() -> new BadCredentialsException("Account unavailable"));
-        return new AuthenticatedAccount(authentication, account);
     }
 
     private static String normalize(String username) {

@@ -12,7 +12,11 @@ Trang [Chọn thiệp](http://localhost:8080/#chon-thiep) dùng `GET /api/catalo
 
 Ở bản chạy với MySQL, bấm **Đăng ký** để tạo tài khoản. Tên đăng nhập dài 4–30 ký tự, gồm chữ không dấu, số, dấu chấm hoặc gạch dưới. Mật khẩu có ít nhất 8 ký tự và tối đa 72 byte.
 
-`GET /api/auth/me` trả trạng thái tài khoản của phiên hiện tại. Đăng ký, đăng nhập và đăng xuất dùng `POST /api/auth/register`, `POST /api/auth/login` và `POST /api/auth/logout`. Trước mỗi thao tác, frontend lấy token từ `GET /api/auth/csrf` và gửi lại trong header do API trả về cùng cookie phiên.
+`POST /api/auth/register` và `POST /api/auth/login` cấp access JWT 30 phút cùng refresh token 7 ngày trong hai cookie `HttpOnly`. Bộ lọc JWT xác thực cookie access hoặc header `Authorization: Bearer` cho REST API. `GET /api/auth/me` trả thông tin tài khoản hiện tại.
+
+Khi mở lại trang hoặc quay lại tab sau khi JWT hết hạn, frontend gọi `POST /api/auth/refresh` nếu còn cookie refresh. Mỗi lần làm mới cấp access JWT mới và đổi refresh token, giữ nguyên mốc hết hạn 7 ngày ban đầu. MySQL chỉ lưu SHA-256 của refresh token. `POST /api/auth/logout` xóa hai cookie và thu hồi thông tin xác thực của lần đăng nhập tương ứng trong MySQL.
+
+Trước mỗi yêu cầu POST đến API tài khoản, frontend lấy token từ `GET /api/auth/csrf` và gửi lại trong header do API trả về cùng cookie CSRF. Khóa ký JWT có thể cấu hình qua biến môi trường `JWT_SECRET` dưới dạng Base64 của ít nhất 32 byte ngẫu nhiên. Nếu để trống, ứng dụng tạo khóa mới khi khởi động và trình duyệt có thể lấy JWT mới bằng refresh token còn hạn.
 
 ## Chạy với MySQL
 

@@ -13,7 +13,7 @@
     const logout = document.querySelector('#auth-logout');
     let mode = 'in';
     let toastTimer;
-    let sessionChanged = false;
+    let accountCheck;
 
     function renderAccount(account) {
         userChip.hidden = !account;
@@ -58,12 +58,34 @@
             body: payload && JSON.stringify(payload)
         });
         if (response.status === 204) return null;
+        if (response.status === 401 && action === 'refresh') return null;
         if (response.status === 403) throw new Error('Phiên đã thay đổi. Vui lòng thử lại.');
         const body = await response.json();
         if (!response.ok) {
             throw new Error(response.status < 500 && body.detail ? body.detail : 'Hệ thống tài khoản đang bận.');
         }
         return body;
+    }
+
+    function checkAccount() {
+        if (submit.disabled || logout.disabled || accountCheck) return;
+        accountCheck = (async () => {
+            const response = await fetch('/api/auth/me', {cache: 'no-store'});
+            if (!response.ok) return;
+            const {account} = await response.json();
+            if (account || response.headers.get('X-Refresh-Available') !== 'true') {
+                renderAccount(account);
+                return;
+            }
+            const refreshed = await post('refresh');
+            if (refreshed) {
+                renderAccount(refreshed);
+                return;
+            }
+            // Một tab khác có thể đã đổi refresh token trong lúc yêu cầu này đang chạy.
+            const current = await fetch('/api/auth/me', {cache: 'no-store'});
+            if (current.ok) renderAccount((await current.json()).account);
+        })().catch(() => {}).finally(() => { accountCheck = undefined; });
     }
 
     guestButtons.forEach(button => button.addEventListener('click', () => {
@@ -94,8 +116,8 @@
         tabs.forEach(tab => { tab.disabled = true; });
         error.textContent = '';
         try {
+            await accountCheck;
             const account = await post(registering ? 'register' : 'login', input);
-            sessionChanged = true;
             renderAccount(account);
             dialog.close();
             toast(registering ? 'Tạo tài khoản thành công' : 'Đăng nhập thành công');
@@ -110,8 +132,8 @@
     logout.addEventListener('click', async () => {
         logout.disabled = true;
         try {
+            await accountCheck;
             await post('logout');
-            sessionChanged = true;
             renderAccount(null);
             toast('Đã đăng xuất');
         } catch {
@@ -121,8 +143,8 @@
         }
     });
 
-    fetch('/api/auth/me', {cache: 'no-store'})
-        .then(response => response.ok ? response.json() : null)
-        .then(session => { if (session && !sessionChanged) renderAccount(session.account); })
-        .catch(() => {});
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) checkAccount();
+    });
+    checkAccount();
 })();
