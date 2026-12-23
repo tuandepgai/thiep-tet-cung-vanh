@@ -9,6 +9,7 @@
     const buybar = document.querySelector('#picker-buybar');
     const selection = document.querySelector('#picker-selection');
     const preview = document.querySelector('#scene-preview');
+    const previewSelect = document.querySelector('#picker-preview-select');
     const homeTitle = document.title;
     const pickerRoute = '#chon-thiep';
     const currency = new Intl.NumberFormat('vi-VN');
@@ -42,6 +43,22 @@
         history.replaceState(history.state, '', pickerRoute + '?' + params);
     }
 
+    function showSelection(tile, selected) {
+        tile.classList.toggle('sel', selected);
+        const button = tile.querySelector('.scene-select');
+        button.setAttribute('aria-pressed', String(selected));
+        button.textContent = selected ? 'Đã chọn' : 'Chọn cảnh';
+    }
+
+    function selectScene(scene, tile) {
+        const previous = grid.querySelector('.sel');
+        if (previous && previous !== tile) showSelection(previous, false);
+        pickedScene = scene;
+        showSelection(tile, true);
+        rememberSelection();
+        updateSelection();
+    }
+
     function openPreview(scene) {
         const starCount = stars(scene.rare ? activePackage.maxStars : activePackage.minStars);
         const image = preview.querySelector('img');
@@ -54,6 +71,7 @@
         image.onerror = () => { image.hidden = true; };
         image.src = imageUrl(scene, activePackage);
         image.alt = scene.title;
+        previewSelect.hidden = activePackage.randomDraw;
         preview.showModal();
     }
 
@@ -63,27 +81,26 @@
             const tile = template.content.firstElementChild.cloneNode(true);
             const image = tile.querySelector('img');
             const label = tile.querySelector('.tag');
+            const previewButton = tile.querySelector('.scene-preview-button');
+            const selectButton = tile.querySelector('.scene-select');
             const rare = scene.rare && activePackage.minStars !== activePackage.maxStars;
             image.addEventListener('error', () => {
                 image.hidden = true;
                 tile.querySelector('.scene-fallback').hidden = false;
             }, {once: true});
             image.src = imageUrl(scene, activePackage);
-            tile.classList.toggle('sel', pickedScene?.code === scene.code);
-            tile.setAttribute('aria-label', 'Xem trước ' + scene.title);
+            showSelection(tile, pickedScene?.code === scene.code);
+            previewButton.setAttribute('aria-label', 'Xem trước ' + scene.title);
+            selectButton.setAttribute('aria-label', 'Chọn cảnh ' + scene.title);
+            selectButton.hidden = activePackage.randomDraw;
             label.textContent = category(scene);
             label.classList.add(isGame(scene) ? 'ff' : 'dt');
             tile.querySelector('.n').textContent = scene.title;
             tile.querySelector('.st').textContent = stars(scene.rare ? activePackage.maxStars : activePackage.minStars)
                 + (rare ? ' · hiếm' : '');
-            tile.addEventListener('click', () => {
-                if (!activePackage.randomDraw) {
-                    pickedScene = scene;
-                    grid.querySelector('.sel')?.classList.remove('sel');
-                    tile.classList.add('sel');
-                    rememberSelection();
-                    updateSelection();
-                }
+            selectButton.addEventListener('click', () => selectScene(scene, tile));
+            previewButton.addEventListener('click', () => {
+                if (!activePackage.randomDraw) selectScene(scene, tile);
                 openPreview(scene);
             });
             return tile;
@@ -192,8 +209,23 @@
         }
     }
 
-    preview.querySelectorAll('[data-feature]').forEach(button => {
-        button.addEventListener('click', () => preview.close());
+    function checkout(action) {
+        if (!activePackage || (!activePackage.randomDraw && !pickedScene)) return;
+        if (preview.open) preview.close();
+        window.dispatchEvent(new CustomEvent('checkout:selection', {detail: {
+            action,
+            item: {
+                packageCode: activePackage.code,
+                sceneCode: activePackage.randomDraw ? null : pickedScene.code,
+                title: activePackage.randomDraw ? activePackage.label : pickedScene.title
+            }
+        }}));
+    }
+    document.querySelector('#picker-add').addEventListener('click', () => checkout('add'));
+    document.querySelector('#picker-buy').addEventListener('click', () => checkout('buy'));
+    previewSelect.addEventListener('click', () => preview.close());
+    preview.querySelectorAll('[data-checkout-action]').forEach(button => {
+        button.addEventListener('click', () => checkout(button.dataset.checkoutAction));
     });
     retry.addEventListener('click', loadCatalog);
     window.addEventListener('hashchange', route);

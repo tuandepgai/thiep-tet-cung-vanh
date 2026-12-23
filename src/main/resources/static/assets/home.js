@@ -119,7 +119,10 @@ document.querySelector('#totop').addEventListener('click', event => {
 });
 
 const notice = document.querySelector('#notice');
-function showNotice(title, details, image) {
+const noticeChoose = document.querySelector('#notice-choose');
+noticeChoose.addEventListener('click', () => notice.close());
+
+function showNotice(title, details, image, pickerHref) {
     document.querySelector('#notice-title').textContent = title;
     document.querySelector('#notice-description').textContent = details;
     const preview = document.querySelector('#notice-image');
@@ -130,6 +133,8 @@ function showNotice(title, details, image) {
         preview.removeAttribute('src');
     }
     preview.hidden = !image;
+    noticeChoose.hidden = !pickerHref;
+    if (pickerHref) noticeChoose.href = pickerHref;
     notice.showModal();
 }
 
@@ -139,11 +144,14 @@ document.addEventListener('click', event => {
     const feature = control.dataset.feature;
     const image = control.dataset.preview;
     const href = control.getAttribute('href');
-    if (image || feature || control.matches('#cartb, #topup, #chBtn, [data-soon]')
-            || (href?.startsWith('#') && href.length > 1 && !document.getElementById(href.slice(1)))) {
+    const hashTarget = href?.split('?')[0];
+    const unknownAnchor = hashTarget?.startsWith('#') && hashTarget.length > 1
+        && hashTarget !== '#chon-thiep' && !document.getElementById(hashTarget.slice(1));
+    if (image || feature || control.matches('#topup, #chBtn, [data-soon]')
+            || unknownAnchor) {
         event.preventDefault();
         const title = feature || control.title || control.getAttribute('aria-label') || control.textContent.trim();
-        showNotice(title, image ? 'Bạn đang xem ảnh thiệp mẫu.' : 'Tính năng này chưa mở.', image);
+        showNotice(title, image ? 'Bạn đang xem ảnh thiệp mẫu.' : 'Tính năng này chưa mở.', image, control.dataset.pickerHref);
     }
 });
 
@@ -166,11 +174,11 @@ function showResults() {
     results.classList.toggle('on', Boolean(query));
     if (!query) return;
 
-    const entries = Array.from(document.querySelectorAll('#shopRows [data-preview]'), card => ({
-        title: card.dataset.feature,
-        keywords: card.querySelector('.pp').textContent.replace('.000đ', 'k'),
-        href: card.getAttribute('href'),
-        image: card.dataset.preview
+    const entries = Array.from(document.querySelectorAll('#shopRows .product-preview[data-preview]'), preview => ({
+        title: preview.dataset.feature,
+        keywords: preview.closest('.pitem').querySelector('.pp').textContent.replace('.000đ', 'k'),
+        href: preview.dataset.pickerHref,
+        image: preview.dataset.preview
     })).concat(policies);
     const matches = entries.filter(entry => searchKey(entry.title + ' ' + (entry.keywords || '')).includes(query));
     for (const entry of matches.slice(0, 7)) {
@@ -180,6 +188,7 @@ function showResults() {
         if (entry.image) {
             link.dataset.feature = entry.title;
             link.dataset.preview = entry.image;
+            link.dataset.pickerHref = entry.href;
         }
         link.addEventListener('click', () => results.classList.remove('on'));
         results.append(link);
@@ -244,8 +253,8 @@ function renderBanners(banners) {
 function productCard(item) {
     const card = document.querySelector('#product-template').content.firstElementChild.cloneNode(true);
     const badge = card.querySelector('.pbadge');
-    const image = card.querySelector('img');
-    card.dataset.feature = item.title;
+    const preview = card.querySelector('.product-preview');
+    const action = card.querySelector('.product-action');
     card.querySelector('.pt').textContent = item.title;
     card.querySelector('.ps').textContent = item.description;
     card.querySelector('.pp').textContent = item.price;
@@ -253,14 +262,21 @@ function productCard(item) {
     badge.hidden = !item.badge;
 
     if (item.imageUrl) {
-        image.src = item.imageUrl;
-        card.href = item.imageUrl;
-        card.dataset.preview = item.imageUrl;
+        const selection = new URLSearchParams({goi: item.packageCode});
+        if (item.sceneCode) selection.set('canh', item.sceneCode);
+        action.href = '#chon-thiep?' + selection;
+        preview.querySelector('img').src = item.imageUrl;
+        preview.setAttribute('aria-label', 'Xem trước ' + item.title);
+        preview.dataset.feature = item.title;
+        preview.dataset.preview = item.imageUrl;
+        preview.dataset.pickerHref = action.getAttribute('href');
     } else {
         card.id = 'nap';
-        card.href = '#nap';
-        image.parentElement.hidden = true;
+        preview.hidden = true;
         card.querySelector('.ptile').hidden = false;
+        action.href = '#nap';
+        action.textContent = 'Nạp tiền ›';
+        action.dataset.feature = 'Nạp tiền';
     }
     return card;
 }

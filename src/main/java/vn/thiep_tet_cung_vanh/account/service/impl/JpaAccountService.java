@@ -14,6 +14,7 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vn.thiep_tet_cung_vanh.account.dto.AccountView;
 import vn.thiep_tet_cung_vanh.account.dto.LoginRequest;
 import vn.thiep_tet_cung_vanh.account.dto.RegistrationRequest;
@@ -21,6 +22,8 @@ import vn.thiep_tet_cung_vanh.account.entity.CustomerAccount;
 import vn.thiep_tet_cung_vanh.account.repository.CustomerAccountRepository;
 import vn.thiep_tet_cung_vanh.account.service.AccountService;
 import vn.thiep_tet_cung_vanh.account.service.RegistrationException;
+import vn.thiep_tet_cung_vanh.checkout.entity.CustomerWallet;
+import vn.thiep_tet_cung_vanh.checkout.repository.CustomerWalletRepository;
 
 @Service
 @Profile("!preview")
@@ -28,17 +31,20 @@ class JpaAccountService implements AccountService {
     private static final Pattern USERNAME = Pattern.compile("[a-z0-9._]{4,30}");
 
     private final CustomerAccountRepository accounts;
+    private final CustomerWalletRepository wallets;
     private final PasswordEncoder encoder;
     private final AuthenticationManager authenticationManager;
 
-    JpaAccountService(CustomerAccountRepository accounts, PasswordEncoder encoder,
+    JpaAccountService(CustomerAccountRepository accounts, CustomerWalletRepository wallets, PasswordEncoder encoder,
                       AuthenticationManager authenticationManager) {
         this.accounts = accounts;
+        this.wallets = wallets;
         this.encoder = encoder;
         this.authenticationManager = authenticationManager;
     }
 
     @Override
+    @Transactional
     public AccountView register(RegistrationRequest input) {
         String username = normalize(input.username());
         String displayName = input.displayName() == null ? "" : input.displayName().strip();
@@ -66,6 +72,8 @@ class JpaAccountService implements AccountService {
             }
             throw error;
         }
+        // Tạo tài khoản và ví 0đ trong cùng giao dịch để không để lại tài khoản thiếu ví.
+        wallets.save(new CustomerWallet(username));
         return authenticate(username, password);
     }
 

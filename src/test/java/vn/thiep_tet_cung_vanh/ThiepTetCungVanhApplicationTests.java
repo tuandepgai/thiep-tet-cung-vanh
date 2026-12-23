@@ -52,6 +52,10 @@ class ThiepTetCungVanhApplicationTests {
 			assertThat(home.at("/catalog").size()).isEqualTo(3);
 			assertThat(home.at("/catalog/0/items/0/title").asString()).isEqualTo("Cùng gói bánh chưng");
 			assertThat(home.at("/catalog/0/items/0/imageUrl").asString()).isEqualTo("/assets/the/vanh-v1-49.jpg");
+			assertThat(home.at("/catalog/0/items/1/packageCode").asInt()).isEqualTo(29);
+			assertThat(home.at("/catalog/0/items/1/sceneCode").asString()).isEqualTo("V2");
+			assertThat(home.at("/catalog/2/items/1/packageCode").asInt()).isEqualTo(49);
+			assertThat(home.at("/catalog/2/items/1/sceneCode").isNull()).isTrue();
 		}
 	}
 

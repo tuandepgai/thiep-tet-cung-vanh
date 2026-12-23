@@ -10,7 +10,9 @@
 <link rel="stylesheet" href="/assets/card-picker.css">
 <link rel="stylesheet" href="/assets/account.css">
 <script defer src="/assets/home.js"></script>
+<link rel="stylesheet" href="/assets/checkout.css">
 <script defer src="/assets/account.js"></script>
+<script defer src="/assets/checkout.js"></script>
 <script defer src="/assets/card-picker.js"></script>
 <script defer src="/assets/hoa-roi.js"></script>
 </head>
@@ -123,8 +125,8 @@
   </div></section>
   <div class="buybar" id="picker-buybar" hidden><div class="wrap">
     <div class="info" id="picker-selection" aria-live="polite"></div>
-    <button class="btn b2" type="button" data-feature="Giỏ hàng" id="picker-add">Thêm vào giỏ</button>
-    <button class="btn b1" type="button" data-feature="Mua thiệp" id="picker-buy">Mua thiệp ngay</button>
+    <button class="btn b2" type="button" id="picker-add">Thêm vào giỏ</button>
+    <button class="btn b1" type="button" id="picker-buy">Mua thiệp ngay</button>
   </div></div>
 </div>
 </main>
@@ -211,8 +213,56 @@
     <h3 id="notice-title"></h3>
     <img class="preview-image" id="notice-image" alt="" hidden>
     <p id="notice-description"></p>
+    <a class="btn b1" id="notice-choose" hidden>Chọn thiệp này</a>
   </div>
 </dialog>
+<dialog id="checkout-cart" aria-labelledby="checkout-cart-title">
+  <div class="dlg">
+    <form method="dialog"><button class="x" aria-label="Đóng giỏ hàng">×</button></form>
+    <h3 id="checkout-cart-title">Giỏ hàng</h3>
+    <p id="checkout-cart-empty">Giỏ hàng đang trống.</p>
+    <ul id="checkout-cart-items" class="checkout-lines"></ul>
+    <div class="checkout-actions">
+      <a id="checkout-choose" class="btn b2" href="#chon-thiep">Chọn thiệp</a>
+      <button id="checkout-cart-buy" type="button" class="btn b1" hidden>Thanh toán giỏ hàng</button>
+    </div>
+  </div>
+</dialog>
+<dialog id="checkout-payment" aria-labelledby="checkout-payment-title">
+  <div class="dlg">
+    <form method="dialog"><button class="x" aria-label="Đóng thanh toán">×</button></form>
+    <h3 id="checkout-payment-title">Thanh toán</h3>
+    <p id="checkout-status" role="status"></p>
+    <button id="checkout-login" class="btn b1" type="button" hidden>Đăng nhập để thanh toán</button>
+    <form id="checkout-form" novalidate hidden>
+      <ul id="checkout-quote-lines" class="checkout-lines"></ul>
+      <p class="checkout-total">Tổng cộng <strong id="checkout-total"></strong></p>
+      <label for="checkout-photo">Ảnh chân dung dùng chung cho đơn</label>
+      <input type="file" id="checkout-photo" accept="image/jpeg,image/png" aria-describedby="checkout-photo-error" required>
+      <p class="checkout-field-error" id="checkout-photo-error" hidden></p>
+      <img id="checkout-preview-photo" alt="Ảnh chân dung xem trước" hidden>
+      <label for="checkout-name">Tên in trên thiệp</label>
+      <input type="text" id="checkout-name" maxlength="24" placeholder="Ví dụ Sơn Phạm" aria-describedby="checkout-name-error" required>
+      <p class="checkout-field-error" id="checkout-name-error" hidden></p>
+      <label class="checkout-check"><input type="checkbox" id="checkout-age" aria-describedby="checkout-age-error" required> Tôi đã đủ 18 tuổi</label>
+      <p class="checkout-field-error" id="checkout-age-error" hidden></p>
+      <label class="checkout-check"><input type="checkbox" id="checkout-image-consent" aria-describedby="checkout-image-consent-error" required> Tôi đồng ý cho dùng ảnh để vẽ thiệp</label>
+      <p class="checkout-field-error" id="checkout-image-consent-error" hidden></p>
+      <label class="checkout-check"><input type="checkbox" id="checkout-guardian" aria-describedby="checkout-guardian-error" required> Đã được phụ huynh đồng ý sử dụng hình ảnh</label>
+      <p class="checkout-field-error" id="checkout-guardian-error" hidden></p>
+      <label class="checkout-check"><input type="checkbox" id="checkout-publish"> Cho phép đăng thiệp lên fanpage hoặc nhóm</label>
+      <fieldset class="checkout-methods"><legend>Cách trả</legend>
+        <button class="btn b2 on" type="button" aria-pressed="true">Số dư <b id="checkout-balance"></b></button>
+        <button class="btn b2" type="button" disabled>Chuyển khoản QR</button>
+        <button class="btn b2" type="button" disabled>Thẻ cào</button>
+      </fieldset>
+      <p class="note">QR và thẻ cào đang chờ kết nối đối tác thanh toán.</p>
+      <p id="checkout-warning" class="checkout-warning" role="alert" tabindex="-1" hidden></p>
+      <button class="btn b1" id="checkout-confirm" type="submit">Thanh toán bằng số dư</button>
+    </form>
+  </div>
+</dialog>
+<div class="toast" id="checkout-toast" role="status"></div>
 <dialog id="scene-preview" aria-labelledby="scene-preview-title">
   <div class="dlg">
     <form method="dialog"><button class="x" type="submit" aria-label="Đóng ảnh xem trước">×</button></form>
@@ -220,8 +270,9 @@
       <h3 id="scene-preview-title"></h3><p class="note"></p>
       <div class="card"><div class="art"><img alt="" width="400" height="500"></div></div>
       <p class="pvn"></p>
-      <div class="pvb"><button class="btn b2" type="button" data-feature="Giỏ hàng">Thêm vào giỏ</button>
-      <button class="btn b1" type="button" data-feature="Mua thiệp">Mua thiệp ngay</button></div>
+      <button class="btn b2" id="picker-preview-select" type="button" hidden>Chọn cảnh này</button>
+      <div class="pvb"><button class="btn b2" type="button" data-checkout-action="add">Thêm vào giỏ</button>
+      <button class="btn b1" type="button" data-checkout-action="buy">Mua thiệp ngay</button></div>
     </div>
   </div>
 </dialog>
@@ -231,11 +282,14 @@
   </button>
 </template>
 <template id="picker-scene-template">
-  <button class="sc pick" type="button">
-    <span class="art"><img width="400" height="500" alt="" loading="lazy"><span class="scene-fallback" hidden>Đang cập nhật ảnh</span></span>
-    <span class="pv">Xem trước</span>
-    <span class="m"><span class="tag"></span><span class="n"></span><span class="st"></span></span>
-  </button>
+  <article class="sc pick">
+    <button class="scene-preview-button" type="button">
+      <span class="art"><img width="400" height="500" alt="" loading="lazy"><span class="scene-fallback" hidden>Đang cập nhật ảnh</span></span>
+      <span class="pv">Xem trước</span>
+      <span class="m"><span class="tag"></span><span class="n"></span><span class="st"></span></span>
+    </button>
+    <button class="btn b2 scene-select" type="button" aria-pressed="false">Chọn cảnh</button>
+  </article>
 </template>
 <template id="product-row-template">
     <div class="prow">
@@ -252,12 +306,13 @@
     </div>
 </template>
 <template id="product-template">
-    <a class="pitem">
+    <article class="pitem">
       <span class="pbadge" hidden></span>
-      <div class="pimg"><img loading="lazy" alt="" width="400" height="500"></div>
+      <button type="button" class="pimg product-preview"><img loading="lazy" alt="" width="400" height="500"></button>
       <div class="pimg ptile" hidden><b>NẠP</b><span>THẺ CÀO</span><i>Viettel · Vina · Mobi · Garena</i><em>+ Chuyển khoản QR</em></div>
       <div class="pt"></div><div class="ps"></div><div class="pp"></div>
-    </a>
+      <a class="product-action">Chọn thiệp ›</a>
+    </article>
 </template>
 </body>
 </html>

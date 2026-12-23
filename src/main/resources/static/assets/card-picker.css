@@ -29,7 +29,7 @@
 .buybar .info{color:var(--sub)}.buybar .info b{color:var(--ink)}
 .sc.pick{transition:transform .18s,box-shadow .18s}.sc.pick:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(160,90,20,.18)}
 .sc .pv{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:rgba(90,10,14,.82);color:#ffe7a6;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;opacity:0;transition:opacity .18s;pointer-events:none;z-index:2}
-.sc:hover .pv,.sc:focus-visible .pv{opacity:1}
+.sc:hover .pv,.sc:focus-within .pv{opacity:1}
 @media(hover:none){.sc .pv{opacity:.9}}
 .pvn{font-size:13.5px;color:var(--mut,#7a5a3a);margin:6px 0 12px;line-height:1.5}
 .pvb{display:flex;gap:10px}.pvb .btn{flex:1}
@@ -39,6 +39,18 @@
 html.dark #card-picker .tier .p, html.dark #card-picker .tier .s, html.dark #card-picker .sc .st { color: #ffb35c; }
 #picker-grid .sc .m, #picker-grid .sc .n, #picker-grid .sc .st { display: block; }
 #picker-grid .art { width: 100%; background: var(--card2); }
+.scene-preview-button {
+    position: relative;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    color: inherit;
+    text-align: left;
+}
+.scene-select { margin: auto 10px 10px; min-height: 40px; }
+.scene-select[aria-pressed="true"] { background: var(--card2); border-color: var(--gold); }
+#picker-preview-select { margin-bottom: 10px; }
 #picker-status:empty { display: none; }
 #picker-odds i:first-child { background: var(--life); }
 #picker-odds i:last-child { background: var(--ff); }

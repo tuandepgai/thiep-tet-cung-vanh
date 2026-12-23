@@ -1,6 +1,7 @@
 package vn.thiep_tet_cung_vanh.home.service.impl;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.stream.IntStream;
 
@@ -21,10 +22,10 @@ class DefaultHomeService implements HomeService {
                     "Live đêm giao thừa", "Mở rương may mắn", "Sảnh chờ chọn đồ Tết",
                     "Leo rank đêm 30", "Tết trên sân thượng"), Set.of(2, 3, 5))),
             new ProductRow("Gói thiệp cùng Vanh", List.of(
-                    new Product("Thiệp khung bạc 1–2 sao", "Tự chọn cảnh · chỉ Vanh", "29.000đ", cardImage("v2-29"), ""),
-                    new Product("Thiệp khung vàng 3–4 sao", "Quay cảnh mới · cặp Idol · tính vào bộ", "49.000đ", cardImage("v1-49"), "BÁN CHẠY"),
-                    new Product("Thiệp khung holo 5 sao", "Bản đặc biệt · tính vào bộ 5 sao", "99.000đ", cardImage("g2-99"), "ĐẶC BIỆT"),
-                    new Product("Nạp thẻ cào, chuyển khoản", "Cộng đủ mệnh giá · shop chịu phí", "Nạp ngay", null, "")
+                    new Product("Thiệp khung bạc 1–2 sao", "Tự chọn cảnh · chỉ Vanh", "29.000đ", cardImage("v2-29"), "", 29, null),
+                    new Product("Thiệp khung vàng 3–4 sao", "Quay cảnh mới · cặp Idol · tính vào bộ", "49.000đ", cardImage("v1-49"), "BÁN CHẠY", 49, null),
+                    new Product("Thiệp khung holo 5 sao", "Bản đặc biệt · tính vào bộ 5 sao", "99.000đ", cardImage("g2-99"), "ĐẶC BIỆT", 99, null),
+                    new Product("Nạp thẻ cào, chuyển khoản", "Cộng đủ mệnh giá · shop chịu phí", "Nạp ngay", null, "", null, null)
             ))
     );
 
@@ -43,7 +44,8 @@ class DefaultHomeService implements HomeService {
         return IntStream.rangeClosed(1, titles.size())
                 .mapToObj(i -> new Product(titles.get(i - 1),
                         group.equals("v") ? "Cảnh đời thường" : "Cảnh game thủ",
-                        "29.000đ", cardImage(group + i + "-" + previewTier), rare.contains(i) ? "HOT" : ""))
+                        "29.000đ", cardImage(group + i + "-" + previewTier), rare.contains(i) ? "HOT" : "",
+                        29, group.toUpperCase(Locale.ROOT) + i))
                 .toList();
     }
 

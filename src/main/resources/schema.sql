@@ -67,6 +67,13 @@ CREATE TABLE IF NOT EXISTS customer_wallets (
     FOREIGN KEY (username) REFERENCES customer_accounts(username)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+INSERT INTO customer_wallets (username, balance_vnd)
+SELECT account.username, 0
+FROM customer_accounts account
+LEFT JOIN customer_wallets wallet ON wallet.username = account.username
+WHERE wallet.username IS NULL
+ON DUPLICATE KEY UPDATE balance_vnd = customer_wallets.balance_vnd;
+
 CREATE TABLE IF NOT EXISTS checkout_orders (
     id CHAR(36) PRIMARY KEY,
     username VARCHAR(30) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,

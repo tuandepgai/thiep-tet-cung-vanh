@@ -18,6 +18,19 @@ Khi mở lại trang hoặc quay lại tab sau khi JWT hết hạn, frontend g�
 
 Trước mỗi yêu cầu POST đến API tài khoản, frontend lấy token từ `GET /api/auth/csrf` và gửi lại trong header do API trả về cùng cookie CSRF. Khóa ký JWT có thể cấu hình qua biến môi trường `JWT_SECRET` dưới dạng Base64 của ít nhất 32 byte ngẫu nhiên. Nếu để trống, ứng dụng tạo khóa mới khi khởi động và trình duyệt có thể lấy JWT mới bằng refresh token còn hạn.
 
+## Giỏ hàng và thanh toán
+
+Màn Chọn thiệp hỗ trợ mua ngay và thêm tối đa 20 thiệp vào giỏ. API `GET /api/checkout/balance` đọc số dư theo tài khoản. API `POST /api/checkout/quote` lấy giá và cảnh đang mở từ MySQL. API `POST /api/checkout/wallet` nhận JSON trong phần `details` và tệp chân dung trong phần `portrait` của yêu cầu multipart. Một giao dịch lưu đơn, trừ ví, ghi biên nhận và cấp cảnh. Gửi lại cùng mã yêu cầu và dữ liệu trả về biên nhận trước đó.
+
+Thu tiền bằng số dư cần có bộ xác minh chân dung `PortraitVerifier` và trạng thái cho phép nhận đơn. QR và thẻ cào cần cấu hình đối tác thanh toán. Bài kiểm thử ví có thể chạy trên một database MySQL riêng bằng `RUN_MYSQL_CHECKOUT_TEST=true` và `DB_URL` trỏ tới database kiểm thử.
+
+Để thử thanh toán ví trên máy phát triển, tạo file `.mysql-local/checkout.properties` với hai dòng dưới đây. OpenCV kiểm tra có đúng một khuôn mặt, kích thước, độ sáng và độ nét. Chế độ này dành cho thử ví cục bộ và chưa thay thế kiểm duyệt nội dung ảnh khi mở bán.
+
+```properties
+server.address=127.0.0.1
+app.checkout.local-portrait-verification=true
+```
+
 ## Chạy với MySQL
 
 Mở Docker Desktop, chờ Docker Engine chạy, rồi chạy từ thư mục dự án. Terminal cần dùng JDK 21.
@@ -50,4 +63,4 @@ Profile `preview` dùng nội dung khởi tạo và chạy độc lập với My
 .\gradlew.bat bootRun --args="--spring.profiles.active=preview"
 ```
 
-Ứng dụng hiện có trang chủ, trang Chọn thiệp, xem ảnh mẫu, tìm kiếm và đăng nhập. Giỏ hàng, thanh toán, sưu tầm cá nhân, quản trị và chat sẽ được triển khai ở các đợt sau.
+Ứng dụng hiện có trang chủ, trang Chọn thiệp, xem ảnh mẫu, tìm kiếm, tài khoản, giỏ hàng và biểu mẫu thanh toán. Xác minh ảnh, kết nối đối tác thanh toán, giao thiệp, sưu tầm cá nhân, quản trị và chat sẽ được triển khai ở các đợt sau.

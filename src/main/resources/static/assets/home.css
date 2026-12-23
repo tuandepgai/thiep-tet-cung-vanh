@@ -235,7 +235,8 @@ section.band>.wrap>h2::before,.phead h2::before{content:"";width:28px;height:28p
 .pimg{border-radius:0;margin-bottom:6px;background:#f6e3c4}
 .pitem>*:not(.pimg):not(.pbadge){padding-inline:14px}.pitem>.pp,.pitem>*:last-child{margin-bottom:8px}
 .pt{color:#8a1a12}.ps{color:var(--sub)}.pp{color:#d4570f}
-.pitem::after{content:"Chọn thiệp ›";margin:auto 12px 12px;text-align:center;font-weight:700;font-size:14px;padding:9px 0;border-radius:10px;background:linear-gradient(180deg,#ffe58a,#f7b731 60%,#f2a218);color:var(--btnink);box-shadow:0 2px 0 rgba(160,80,10,.3)}
+.pitem>.product-action{margin:auto 12px 12px;text-align:center;text-decoration:none;font-weight:700;font-size:14px;padding:9px 0;border-radius:10px;background:linear-gradient(180deg,#ffe58a,#f7b731 60%,#f2a218);color:var(--btnink);box-shadow:0 2px 0 rgba(160,80,10,.3)}
+.pitem>.product-preview{width:100%;padding:0;border:0;display:block}
 .pbadge{top:10px;right:10px;background:#d61f2c}
 .par{background:#fff;color:#7c1a12;box-shadow:0 4px 12px rgba(120,60,10,.25);border:1px solid var(--line)}
 .ptile{border-color:#e2b155}
@@ -525,7 +526,7 @@ header .bal{gap:8px}header .bal b{margin-right:2px}
  .ptrack{grid-auto-columns:38%;gap:10px}
  .pitem>*:not(.pimg):not(.pbadge){padding-inline:9px}
  .pitem .pt{font-size:13px;line-height:1.3}.pitem .ps{font-size:11px}.pitem .pp{font-size:14px}
- .pitem::after{font-size:12px;padding:7px 0;margin:auto 8px 8px}
+  .pitem>.product-action{font-size:12px;padding:7px 0;margin:auto 8px 8px}
  .pbadge{font-size:10px;padding:3px 7px}
  .prow{padding-block:2px 12px;margin-bottom:12px}
  footer{font-size:13px}

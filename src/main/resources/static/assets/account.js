@@ -21,6 +21,7 @@
         userChip.querySelector('.auth-name').textContent = account?.displayName || '';
         userChip.querySelector('.av').textContent = account ? Array.from(account.displayName)[0].toUpperCase() : '';
         userChip.title = account?.displayName || '';
+        window.dispatchEvent(new CustomEvent('account:changed', {detail: Boolean(account)}));
     }
 
     function toast(message) {
