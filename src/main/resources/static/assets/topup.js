@@ -8,7 +8,6 @@
     const login = get('topup-login');
     const amount = get('topup-amount');
     const create = get('topup-create');
-    const confirm = get('topup-confirm');
     const newTopUp = get('topup-new');
     const qrImage = get('topup-qr-image');
     const success = get('topup-success');
@@ -24,7 +23,6 @@
     let selected;
     let requestKey;
     let loadVersion = 0;
-    let localEnabled = false;
     let qrEnabled = false;
     let updating = false;
     let editingAmount = false;
@@ -45,19 +43,17 @@
     }
 
     function canResume(transaction) {
-        return transaction?.status === 'PENDING' && (transaction.method === 'QR'
-            ? qrEnabled && Boolean(transaction.qr) : localEnabled);
+        return qrEnabled && transaction?.status === 'PENDING' && Boolean(transaction.qr);
     }
 
     function selectPending(transaction) {
         selected = canResume(transaction) ? transaction : null;
         pending.hidden = !selected || editingAmount;
-        form.hidden = (!qrEnabled && !localEnabled) || !pending.hidden;
+        form.hidden = !qrEnabled || !pending.hidden;
         const qr = selected?.qr;
         qrImage.hidden = !qr;
         get('topup-qr').hidden = !qr;
         get('topup-qr-owner').hidden = !qr;
-        confirm.hidden = !selected || selected.method !== 'LOCAL';
         if (selected) {
             get('topup-reference').textContent = selected.reference;
             get('topup-pending-amount').textContent = money(selected.amountVnd);
@@ -73,7 +69,7 @@
     }
 
     function renderHistory(transactions) {
-        const history = JSON.stringify([localEnabled, qrEnabled, transactions]);
+        const history = JSON.stringify([qrEnabled, transactions]);
         if (history === renderedHistory) return;
         renderedHistory = history;
         const rows = transactions.map(transaction => {
@@ -92,7 +88,7 @@
             methodCell.textContent = isQr ? 'Chuyển khoản QR' : 'Nạp thử';
             const details = document.createElement('small');
             details.textContent = credited ? transaction.reference
-                : (isQr ? 'Chờ chuyển khoản' : 'Chờ xác nhận thử') + ' · ' + transaction.reference;
+                : (isQr ? 'Chờ chuyển khoản' : 'Luồng nạp thử đã đóng') + ' · ' + transaction.reference;
             methodCell.append(details);
             if (canResume(transaction)) {
                 const button = document.createElement('button');
@@ -134,14 +130,12 @@
             if (!response.ok) throw new Error('Chưa tải được dữ liệu nạp tiền.');
             const page = await response.json();
             if (version !== loadVersion || location.hash !== route) return;
-            localEnabled = page.localTopUpEnabled;
             qrEnabled = page.qrEnabled;
             content.hidden = false;
-            create.textContent = qrEnabled ? 'Tạo mã QR' : 'Tạo giao dịch nạp thử';
             get('topup-method-status').textContent = qrEnabled
                 ? page.qrDemo ? 'Chế độ test. Mô phỏng giao dịch bằng SePay CLI, không chuyển khoản thật.'
                     : 'Quét mã để điền sẵn số tiền và nội dung chuyển khoản. Ví tự cập nhật khi SePay xác nhận.'
-                : localEnabled ? 'Nạp thử cục bộ.' : 'Chuyển khoản QR chưa khả dụng.';
+                : 'Chuyển khoản QR chưa khả dụng.';
             status.textContent = '';
             setBalance(page.balanceVnd);
             renderHistory(page.transactions);
@@ -158,14 +152,14 @@
         }
     }
 
-    async function post(path, body) {
+    async function createQr(body) {
         const csrfResponse = await fetch('/api/auth/csrf', {cache: 'no-store'});
         if (!csrfResponse.ok) throw new Error('Chưa kết nối được với hệ thống nạp tiền.');
         const csrf = await csrfResponse.json();
-        const response = await fetch('/api/topups' + path, {
+        const response = await fetch('/api/topups/qr', {
             method: 'POST',
             headers: {'Content-Type': 'application/json', [csrf.headerName]: csrf.token},
-            body: body ? JSON.stringify(body) : undefined
+            body: JSON.stringify(body)
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.detail || 'Chưa xử lý được giao dịch. Vui lòng thử lại.');
@@ -176,7 +170,7 @@
         if (updating) return;
         updating = true;
         ++loadVersion;
-        create.disabled = confirm.disabled = newTopUp.disabled = true;
+        create.disabled = newTopUp.disabled = true;
         actionStatus.textContent = '';
         try {
             await action();
@@ -185,7 +179,7 @@
             actionStatus.textContent = error.message;
         } finally {
             updating = false;
-            create.disabled = confirm.disabled = newTopUp.disabled = false;
+            create.disabled = newTopUp.disabled = false;
         }
     }
 
@@ -193,25 +187,12 @@
         event.preventDefault();
         update(async () => {
             requestKey ||= crypto.randomUUID();
-            const transaction = await post(qrEnabled ? '/qr' : '/local',
-                {idempotencyKey: requestKey, amountVnd: amount.valueAsNumber});
+            const transaction = await createQr({idempotencyKey: requestKey, amountVnd: amount.valueAsNumber});
             requestKey = undefined;
             editingAmount = false;
             selectPending(transaction);
-            actionStatus.textContent = transaction.method === 'QR' ? 'Đang chờ xác nhận từ SePay.'
-                : 'Đã tạo giao dịch. Xác nhận để cộng số dư thử.';
+            actionStatus.textContent = 'Đang chờ xác nhận từ SePay.';
             pending.focus();
-        });
-    });
-    confirm.addEventListener('click', () => {
-        if (selected?.method !== 'LOCAL') return;
-        const reference = selected.reference;
-        update(async () => {
-            const transaction = await post('/local/' + encodeURIComponent(reference) + '/confirm');
-            editingAmount = true;
-            selectPending(null);
-            setBalance(transaction.balanceAfterVnd);
-            showSuccess(transaction, transaction.balanceAfterVnd);
         });
     });
     newTopUp.addEventListener('click', () => {

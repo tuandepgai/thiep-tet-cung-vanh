@@ -15,7 +15,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 import vn.thiep_tet_cung_vanh.account.repository.CustomerAccountRepository;
 import vn.thiep_tet_cung_vanh.checkout.entity.CustomerWallet;
 import vn.thiep_tet_cung_vanh.checkout.repository.CustomerWalletRepository;
-import vn.thiep_tet_cung_vanh.topup.configuration.LocalTopUpConfiguration;
 import vn.thiep_tet_cung_vanh.topup.configuration.SepayConfiguration;
 import vn.thiep_tet_cung_vanh.topup.dto.SepayTransfer;
 import vn.thiep_tet_cung_vanh.topup.dto.TopUpPage;
@@ -36,17 +35,14 @@ class JpaTopUpService implements TopUpService {
     private final CustomerAccountRepository accounts;
     private final CustomerWalletRepository wallets;
     private final WalletTopUpRepository topUps;
-    private final LocalTopUpConfiguration local;
     private final SepayConfiguration sepay;
     private final EntityManager entities;
 
     JpaTopUpService(CustomerAccountRepository accounts, CustomerWalletRepository wallets,
-                    WalletTopUpRepository topUps, LocalTopUpConfiguration local,
-                    SepayConfiguration sepay, EntityManager entities) {
+                    WalletTopUpRepository topUps, SepayConfiguration sepay, EntityManager entities) {
         this.accounts = accounts;
         this.wallets = wallets;
         this.topUps = topUps;
-        this.local = local;
         this.sepay = sepay;
         this.entities = entities;
     }
@@ -56,15 +52,8 @@ class JpaTopUpService implements TopUpService {
     public TopUpPage load(String username) {
         long balance = wallets.findById(username).map(CustomerWallet::balanceVnd).orElse(0L);
         var history = topUps.findTop30ByUsernameOrderByCreatedAtDescReferenceDesc(username);
-        return new TopUpPage(balance, local.enabled(), sepay.enabled(), sepay.demo(),
+        return new TopUpPage(balance, sepay.enabled(), sepay.demo(),
                 history.stream().map(this::view).toList());
-    }
-
-    @Override
-    @Transactional
-    public TopUpView openLocalTopUp(String username, TopUpRequest request) {
-        requireLocalMode();
-        return open(username, request, false);
     }
 
     @Override
@@ -73,10 +62,6 @@ class JpaTopUpService implements TopUpService {
         if (!sepay.enabled()) {
             throw new TopUpException(TopUpException.Kind.UNAVAILABLE, "Chuyển khoản QR chưa khả dụng.");
         }
-        return open(username, request, true);
-    }
-
-    private TopUpView open(String username, TopUpRequest request, boolean qr) {
         if (request.idempotencyKey() == null || request.amountVnd() < 10_000L || request.amountVnd() > 1_000_000L) {
             throw new TopUpException(TopUpException.Kind.INVALID_INPUT, "Cần mã yêu cầu và số tiền nạp từ 10.000đ đến 1.000.000đ.");
         }
@@ -85,31 +70,14 @@ class JpaTopUpService implements TopUpService {
         var existing = topUps.findByUsernameAndIdempotencyKey(username, key);
         if (existing.isPresent()) {
             var topUp = existing.get();
-            if (topUp.amountVnd() != request.amountVnd() || isQr(topUp.reference()) != qr) {
+            if (topUp.amountVnd() != request.amountVnd() || !isQr(topUp.reference())) {
                 throw new TopUpException(TopUpException.Kind.CONFLICT, "Mã yêu cầu đã dùng cho giao dịch khác.");
             }
             return view(topUp);
         }
         String random = UUID.randomUUID().toString().replace("-", "").toUpperCase(Locale.ROOT);
-        String reference = qr ? "TTV" + random.substring(16) : "TT" + random;
+        String reference = "TTV" + random.substring(16);
         return view(topUps.save(new WalletTopUp(reference, username, key, request.amountVnd(), now())));
-    }
-
-    @Override
-    @Transactional
-    public TopUpView confirmLocalTopUp(String username, String reference) {
-        requireLocalMode();
-        if (isQr(reference)) {
-            throw new TopUpException(TopUpException.Kind.NOT_FOUND, "Không tìm thấy giao dịch nạp thử.");
-        }
-        // Dùng chung khóa tài khoản với thanh toán để nạp và trừ ví không ghi đè số dư lẫn nhau.
-        lockAccount(username);
-        var topUp = topUps.findByReferenceAndUsername(reference, username)
-                .orElseThrow(() -> new TopUpException(TopUpException.Kind.NOT_FOUND, "Không tìm thấy giao dịch nạp."));
-        if (topUp.status() == WalletTopUp.Status.PENDING) {
-            credit(topUp);
-        }
-        return view(topUp);
     }
 
     @Override
@@ -160,12 +128,6 @@ class JpaTopUpService implements TopUpService {
     private void lockAccount(String username) {
         accounts.lockForWalletUpdate(username)
                 .orElseThrow(() -> new TopUpException(TopUpException.Kind.NOT_FOUND, "Không tìm thấy tài khoản."));
-    }
-
-    private void requireLocalMode() {
-        if (!local.enabled()) {
-            throw new TopUpException(TopUpException.Kind.UNAVAILABLE, "Nạp tiền thử chỉ mở ở chế độ cục bộ.");
-        }
     }
 
     private TopUpView view(WalletTopUp topUp) {

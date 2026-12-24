@@ -9,7 +9,6 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,24 +36,11 @@ class TopUpApiController {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(topUps.load(principal.getName()));
     }
 
-    /** POST /api/topups/local tạo mã nạp thử và giữ giao dịch ở trạng thái chờ. */
-    @PostMapping("/local")
-    ResponseEntity<TopUpView> open(Principal principal, @RequestBody TopUpRequest request) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(topUps.openLocalTopUp(principal.getName(), request));
-    }
-
     /** POST /api/topups/qr tạo yêu cầu nạp và trả mã QR cho màn hình Nạp tiền. */
     @PostMapping("/qr")
     ResponseEntity<TopUpView> openQr(Principal principal, @RequestBody TopUpRequest request) {
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .body(topUps.openQrTopUp(principal.getName(), request));
-    }
-
-    /** POST /api/topups/local/{reference}/confirm xác nhận giao dịch thử và cộng tiền vào ví đúng một lần. */
-    @PostMapping("/local/{reference}/confirm")
-    ResponseEntity<TopUpView> confirm(Principal principal, @PathVariable String reference) {
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
-                .body(topUps.confirmLocalTopUp(principal.getName(), reference));
     }
 
     @ExceptionHandler(TopUpException.class)

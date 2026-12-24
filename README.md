@@ -33,7 +33,7 @@ app.checkout.local-portrait-verification=true
 
 ## Nạp tiền
 
-Trang [Nạp tiền](http://localhost:8080/#nap-tien) hiển thị số dư và lịch sử của tài khoản đang đăng nhập qua `GET /api/topups`. Để thử nạp trên máy phát triển, thêm `app.wallet.local-topup=true` vào `.mysql-local/checkout.properties` cùng với `server.address=127.0.0.1`. Tạo mã nạp thử, sau đó xác nhận để cộng số dư trong MySQL. Một mã giao dịch chỉ được cộng một lần.
+Trang [Nạp tiền](http://localhost:8080/#nap-tien) hiển thị số dư và lịch sử của tài khoản đang đăng nhập qua `GET /api/topups`. `POST /api/topups/qr` tạo mã QR. Ví cập nhật khi webhook SePay xác nhận giao dịch.
 
 ### Kiểm thử nạp ví bằng QR và webhook SePay trên máy local
 
@@ -46,7 +46,7 @@ $env:SEPAY_BANK_BIN = '970436'
 $env:SEPAY_ACCOUNT_NUMBER = '0000000000'
 $env:SEPAY_ACCOUNT_NAME = 'TAI KHOAN TEST'
 $env:SEPAY_WEBHOOK_KEY = 'local-sepay-test-key-2026-only-use-on-loopback'
-.\gradlew.bat bootRun --args="--server.address=127.0.0.1 --server.port=8081 --app.wallet.local-topup=false"
+.\gradlew.bat bootRun --args="--server.address=127.0.0.1 --server.port=8081"
 ```
 
 Đăng nhập tại [Nạp tiền local](http://127.0.0.1:8081/#nap-tien), nhập 50.000đ rồi bấm **Tạo mã QR**. Sao chép mã giao dịch vào lệnh sau. Nếu dùng số tiền khác, sửa `transferAmount` cho khớp.
@@ -68,8 +68,6 @@ Invoke-RestMethod $napUrl -Method Post -Headers $napHeaders -ContentType 'applic
 Sau khi nhận `success: true`, trang tự cập nhật số dư và trạng thái trong khoảng 5 giây. Gửi lại lệnh cuối với cùng payload để kiểm tra số dư chỉ tăng một lần. Với một mã nạp mới đang chờ, gửi sai số tiền sẽ trả HTTP 409 và giữ nguyên số dư. Gửi sai khóa sẽ trả HTTP 401.
 
 Khi thử tích hợp thật, dùng thông tin tài khoản đã liên kết trong SePay và khóa webhook riêng qua biến môi trường. Trong SePay, chọn sự kiện **Có tiền vào**, định dạng JSON và xác thực **API Key**. Đặt URL thành địa chỉ HTTPS công khai của endpoint `/api/webhooks/sepay`. [Tài liệu webhook SePay](https://docs.sepay.vn/tich-hop-webhooks.html)
-
-Nạp thử chỉ phục vụ kiểm thử ví cục bộ. QR chuyển khoản và thẻ cào cần cấu hình đối tác thanh toán trước khi nhận tiền thật.
 
 ## Chạy với MySQL
 
