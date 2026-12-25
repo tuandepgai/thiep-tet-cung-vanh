@@ -133,3 +133,10 @@ CREATE TABLE IF NOT EXISTS wallet_sepay_receipts (
     top_up_reference VARCHAR(34) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE,
     FOREIGN KEY (top_up_reference) REFERENCES wallet_topups(reference)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS wallet_scratch_card_attempts (
+    reference VARCHAR(34) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+    fingerprint CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+    reserved_fingerprint CHAR(64) CHARACTER SET ascii COLLATE ascii_bin UNIQUE,
+    FOREIGN KEY (reference) REFERENCES wallet_topups(reference)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

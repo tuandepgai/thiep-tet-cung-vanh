@@ -24,6 +24,7 @@ import vn.thiep_tet_cung_vanh.topup.dto.TopUpView;
 import vn.thiep_tet_cung_vanh.topup.entity.WalletTopUp;
 import vn.thiep_tet_cung_vanh.topup.entity.SepayReceipt;
 import vn.thiep_tet_cung_vanh.topup.repository.WalletTopUpRepository;
+import vn.thiep_tet_cung_vanh.topup.service.ScratchCardTopUpService;
 import vn.thiep_tet_cung_vanh.topup.service.TopUpException;
 import vn.thiep_tet_cung_vanh.topup.service.TopUpService;
 
@@ -36,14 +37,17 @@ class JpaTopUpService implements TopUpService {
     private final CustomerWalletRepository wallets;
     private final WalletTopUpRepository topUps;
     private final SepayConfiguration sepay;
+    private final ScratchCardTopUpService cards;
     private final EntityManager entities;
 
     JpaTopUpService(CustomerAccountRepository accounts, CustomerWalletRepository wallets,
-                    WalletTopUpRepository topUps, SepayConfiguration sepay, EntityManager entities) {
+                    WalletTopUpRepository topUps, SepayConfiguration sepay, ScratchCardTopUpService cards,
+                    EntityManager entities) {
         this.accounts = accounts;
         this.wallets = wallets;
         this.topUps = topUps;
         this.sepay = sepay;
+        this.cards = cards;
         this.entities = entities;
     }
 
@@ -52,7 +56,7 @@ class JpaTopUpService implements TopUpService {
     public TopUpPage load(String username) {
         long balance = wallets.findById(username).map(CustomerWallet::balanceVnd).orElse(0L);
         var history = topUps.findTop30ByUsernameOrderByCreatedAtDescReferenceDesc(username);
-        return new TopUpPage(balance, sepay.enabled(), sepay.demo(),
+        return new TopUpPage(balance, sepay.enabled(), sepay.demo(), cards.enabled(),
                 history.stream().map(this::view).toList());
     }
 
@@ -140,8 +144,9 @@ class JpaTopUpService implements TopUpService {
                     .buildAndExpand(sepay.bankBin(), sepay.accountNumber()).toUriString();
             payment = new TopUpQr(imageUrl, sepay.bankBin(), sepay.accountNumber(), sepay.accountName());
         }
+        String method = qr ? "QR" : topUp.reference().startsWith(ScratchCardTransactions.PREFIX) ? "CARD" : "LOCAL";
         return new TopUpView(topUp.reference(), topUp.amountVnd(), topUp.status().name(),
-                topUp.balanceAfterVnd(), topUp.createdAt(), topUp.creditedAt(), qr ? "QR" : "LOCAL", payment);
+                topUp.balanceAfterVnd(), topUp.createdAt(), topUp.creditedAt(), method, payment);
     }
 
     private static boolean isQr(String reference) {

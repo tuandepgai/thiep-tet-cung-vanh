@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "wallet_topups")
 public class WalletTopUp {
-    public enum Status { PENDING, CREDITED }
+    public enum Status { PENDING, CREDITED, REJECTED, WRONG_VALUE, MAINTENANCE }
 
     @Id
     private String reference;
@@ -39,6 +39,22 @@ public class WalletTopUp {
         status = Status.CREDITED;
         balanceAfterVnd = balance;
         creditedAt = now;
+    }
+
+    public void markRejected() {
+        status = Status.REJECTED;
+    }
+
+    public void markWrongValue() {
+        status = Status.WRONG_VALUE;
+    }
+
+    public void markMaintenance() {
+        status = Status.MAINTENANCE;
+    }
+
+    public boolean awaitingCardOutcome() {
+        return status == Status.PENDING || status == Status.MAINTENANCE;
     }
 
     public String reference() { return reference; }

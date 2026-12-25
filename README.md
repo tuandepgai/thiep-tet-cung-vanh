@@ -69,6 +69,23 @@ Sau khi nhận `success: true`, trang tự cập nhật số dư và trạng th�
 
 Khi thử tích hợp thật, dùng thông tin tài khoản đã liên kết trong SePay và khóa webhook riêng qua biến môi trường. Trong SePay, chọn sự kiện **Có tiền vào**, định dạng JSON và xác thực **API Key**. Đặt URL thành địa chỉ HTTPS công khai của endpoint `/api/webhooks/sepay`. [Tài liệu webhook SePay](https://docs.sepay.vn/tich-hop-webhooks.html)
 
+### Nạp thẻ cào
+
+`POST /api/topups/scratch-card` nhận thẻ Viettel, Vinaphone, Mobifone và Garena với mệnh giá 20.000đ, 50.000đ, 100.000đ hoặc 200.000đ. Nút gửi mở khi có bộ tích hợp `ScratchCardGateway`. Bộ tích hợp gửi mã nạp sang đối tác và chuyển kết quả đã xác thực về `ScratchCardTopUpService.settle`. Ví chỉ cộng đủ mệnh giá khi đối tác xác nhận đúng số tiền. Mã thẻ và số sê-ri không lưu trong MySQL. Lịch sử và pop-up hiển thị riêng trạng thái đang xác thực, sai mệnh giá, bị từ chối, đối tác bảo trì hoặc đã cộng tiền.
+
+Cấu hình Partner API của Thẻ Siêu Tốt qua các biến môi trường sau:
+
+| Biến | Giá trị |
+| --- | --- |
+| `THESIEUTOT_ENABLED` | `true` để bật gửi thẻ, mặc định `false` |
+| `THESIEUTOT_API_URL` | `https://thesieutot.com/chargingws/v2` |
+| `THESIEUTOT_PARTNER_ID` | Partner ID của kết nối đổi thẻ |
+| `THESIEUTOT_PARTNER_KEY` | Partner Key của cùng kết nối, lưu trong môi trường chạy |
+
+Để kiểm thử, bật **Sandbox** cho kết nối tương ứng trong trang quản lý Thẻ Siêu Tốt và dùng mã thẻ mẫu do đối tác cấp. Đặt **Kiểu** là **GET**. Callback URL công khai có đường dẫn `/api/webhooks/thesieutot`.
+
+Callback xác thực chữ ký, đối chiếu sê-ri với yêu cầu đã lưu, rồi gọi lệnh `check` để lấy kết quả từ Thẻ Siêu Tốt trước khi cập nhật ví. Số tiền cộng là mệnh giá thẻ đã xác nhận. Khoản đối tác trả sau phí chỉ dùng để đối soát với đối tác. Giữ inspection tắt khi dùng ngrok vì callback GET chứa thông tin thẻ trong URL.
+
 ## Chạy với MySQL
 
 Mở Docker Desktop, chờ Docker Engine chạy, rồi chạy từ thư mục dự án. Terminal cần dùng JDK 21.

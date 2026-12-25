@@ -1,5 +1,6 @@
 package vn.thiep_tet_cung_vanh.topup.repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,4 +21,6 @@ public interface WalletTopUpRepository extends JpaRepository<WalletTopUp, String
     Optional<WalletTopUp> lockByReference(@Param("reference") String reference);
 
     List<WalletTopUp> findTop30ByUsernameOrderByCreatedAtDescReferenceDesc(String username);
+
+    long countByUsernameAndReferenceStartingWithAndCreatedAtAfter(String username, String prefix, Instant cutoff);
 }
