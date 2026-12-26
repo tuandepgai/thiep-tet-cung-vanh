@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 
@@ -28,11 +29,14 @@ import vn.thiep_tet_cung_vanh.checkout.repository.CustomerWalletRepository;
 import vn.thiep_tet_cung_vanh.checkout.service.CheckoutException;
 import vn.thiep_tet_cung_vanh.checkout.service.CheckoutService;
 import vn.thiep_tet_cung_vanh.checkout.service.PortraitVerifier;
+import vn.thiep_tet_cung_vanh.home.dto.HomeActivity;
+import vn.thiep_tet_cung_vanh.home.service.HomeActivityService;
 
 @SpringBootTest(properties = "app.checkout.local-portrait-verification=false")
 @EnabledIfEnvironmentVariable(named = "RUN_MYSQL_CHECKOUT_TEST", matches = "true")
 class CheckoutMySqlTests {
     @Autowired CheckoutService checkout;
+    @Autowired HomeActivityService activity;
     @Autowired CustomerAccountRepository accounts;
     @Autowired AccountService accountService;
     @Autowired CustomerWalletRepository wallets;
@@ -67,6 +71,20 @@ class CheckoutMySqlTests {
             assertThat(paid.cards()).hasSize(11);
             assertThat(checkout.payWithWallet(username, request, photo)).isEqualTo(paid);
             assertThat(checkout.balance(username)).isEqualTo(61000);
+
+            var silver = new CheckoutRequest(UUID.randomUUID(), List.of(new CheckoutRequest.Item(29, "V1")),
+                    29000, "Checkout test", true, true, true, false);
+            var silverReceipt = checkout.payWithWallet(username, silver, photo);
+            assertThat(silverReceipt.cards()).singleElement()
+                    .extracting(CheckoutReceipt.Card::sceneTitle).isEqualTo("Cùng gói bánh chưng");
+            var home = activity.load(username);
+            assertThat(home.recentPurchases()).anyMatch(purchase ->
+                    purchase.buyer().equals("C** t**") && purchase.sceneTitle().equals("Cùng gói bánh chưng")
+                            && purchase.stars() == silverReceipt.cards().getFirst().stars());
+            assertThat(home.leaderboard()).anyMatch(buyer -> buyer.buyer().equals("C** t**") && buyer.cardCount() == 12);
+            assertThat(home.modelCollection().goldScenes()).hasSize(3).doesNotHaveDuplicates();
+            assertThat(home.modelCollection().holoScenes()).isEmpty();
+            assertThat(activity.load(null).modelCollection()).isEqualTo(HomeActivity.Progress.empty());
         } finally {
             transactions.executeWithoutResult(tx -> {
                 for (String table : new String[]{"wallet_payments", "checkout_order_items", "checkout_orders", "customer_wallets"}) {

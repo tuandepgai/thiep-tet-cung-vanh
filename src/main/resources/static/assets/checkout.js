@@ -2,6 +2,7 @@
     const byId = id => document.getElementById(id);
     const cartDialog = byId('checkout-cart');
     const paymentDialog = byId('checkout-payment');
+    const successDialog = byId('checkout-success');
     const form = byId('checkout-form');
     const status = byId('checkout-status');
     const warning = byId('checkout-warning');
@@ -89,6 +90,23 @@
         box.style.display = 'block';
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => { box.style.display = 'none'; }, 2600);
+    }
+
+    function showReceipt(receipt) {
+        byId('checkout-success-order').querySelector('span').textContent = receipt.orderId;
+        byId('checkout-success-amount').textContent = money(receipt.totalVnd);
+        byId('checkout-success-balance').textContent = money(receipt.balanceVnd);
+        const cards = receipt.cards.map(card => {
+            const row = document.createElement('li');
+            const title = document.createElement('strong');
+            const tier = document.createElement('small');
+            title.textContent = card.sceneTitle || card.sceneCode;
+            tier.textContent = 'Gói ' + card.packageCode + 'k · ' + card.stars + ' sao';
+            row.append(title, tier);
+            return row;
+        });
+        byId('checkout-success-cards').replaceChildren(...cards);
+        if (!successDialog.open) successDialog.showModal();
     }
 
     function showCart() {
@@ -201,6 +219,7 @@
         document.querySelector('#authBox [data-auth="in"]').click();
     });
     byId('checkout-topup').addEventListener('click', () => paymentDialog.close());
+    byId('checkout-success-progress').addEventListener('click', () => successDialog.close());
 
     function clearPhotoPreview() {
         if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -257,7 +276,8 @@
                 updateCart();
             }
             if (version === quoteVersion) paymentDialog.close();
-            showToast('Đã thanh toán đơn ' + result.orderId);
+            showReceipt(result);
+            window.dispatchEvent(new Event('checkout:paid'));
         } catch (error) {
             if (version === quoteVersion) {
                 showWarning(error.message);

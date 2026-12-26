@@ -23,6 +23,13 @@
 .checkout-methods button:disabled, #checkout-confirm:disabled { opacity: .5; cursor: not-allowed; }
 #checkout-confirm { width: 100%; }
 #checkout-status:empty { display: none; }
+#checkout-success { width: min(460px, calc(100% - 24px)); }
+#checkout-success-order { margin: 6px 0 0; overflow-wrap: anywhere; }
+#checkout-success-cards small { flex-shrink: 0; }
+.checkout-receipt { display: grid; gap: 6px; margin: 0 0 16px; }
+.checkout-receipt div { display: flex; justify-content: space-between; gap: 12px; }
+.checkout-receipt dd { margin: 0; font-weight: 700; color: var(--red); }
+#checkout-success .checkout-actions { justify-content: flex-end; }
 .checkout-field-error { margin: 4px 0 8px; color: var(--red); font-size: 14px; font-weight: 600; }
 #checkout-payment [aria-invalid="true"] { outline: 2px solid var(--red); outline-offset: 2px; }
 .checkout-warning {

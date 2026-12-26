@@ -60,26 +60,35 @@
     </div></div>
   </div>
   <section class="band" style="padding-top:8px"><div class="wrap two">
-    <div class="box"><h3>Ai yêu quý Vanh nhất</h3><p>Người có nhiều thiệp nhất sẽ có đặc quyền cùng Idol.</p><p class="lb-empty">Chưa có người mua thiệp.</p></div>
-    <div class="box gbox" id="suu-tam"><div class="ghead"><h3>Quà khi gom đủ bộ</h3><a href="#suu-tam" class="pall">Xem tiến độ <span>›</span></a></div>
+    <div class="box">
+      <h3>Ai yêu quý Vanh nhất</h3>
+      <p>Người có nhiều thiệp nhất sẽ có đặc quyền cùng Idol.</p>
+      <p class="lb-empty" id="home-leaderboard-empty">Chưa có người mua thiệp.</p>
+      <ol class="lb" id="home-leaderboard" hidden></ol>
+    </div>
+    <div class="box gbox" id="suu-tam"><div class="ghead"><h3>Quà khi gom đủ bộ</h3></div>
       <div class="gifts">
         <div class="gift g1"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="15" fill="#ffd9b8"/><path d="M17 20c0-10 7-15 15-15s15 5 15 15c-4-5-9-6-15-6s-11 1-15 6z" fill="#2a1a12"/><circle cx="26" cy="23" r="2" fill="#2a1a12"/><circle cx="38" cy="23" r="2" fill="#2a1a12"/><path d="M27 29q5 4 10 0" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M30 37v4M34 37v4" stroke="#e8b54a" stroke-width="2"/><path d="M22 58c0-10 4-16 10-16s10 6 10 16z" fill="#c8141c"/><rect x="16" y="56" width="32" height="5" rx="2" fill="#e8b54a"/></svg>
-          <div><b>Mô hình bạn và Idol</b><span>3 thiệp 49k + 2 thiệp 99k</span></div></div>
+          <div><b>Mô hình bạn và Idol</b><span>3 thiệp 49k + 2 thiệp 99k, đủ 5 cảnh khác nhau</span></div></div>
         <div class="gift g2"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 8h28v12a14 14 0 0 1-28 0z" fill="#ffc83d"/><path d="M18 12H9v4a10 10 0 0 0 10 10M46 12h9v4a10 10 0 0 1-10 10" stroke="#ffc83d" stroke-width="4" fill="none"/><rect x="29" y="33" width="6" height="12" fill="#e0a52a"/><rect x="20" y="45" width="24" height="7" rx="2" fill="#e0a52a"/><rect x="16" y="52" width="32" height="6" rx="2" fill="#7a4b10"/><path d="M32 13l2 4 4 .5-3 3 .8 4-3.8-2-3.8 2 .8-4-3-3 4-.5z" fill="#fff6d6"/></svg>
           <div><b>+1 suất thi đấu / chơi game</b><span>đủ bộ toàn cảnh game thủ</span></div></div>
       </div>
       <div class="gprog" id="giftP">
-        <div class="gl">
+        <div class="gl" id="home-model-progress">
           <span class="gn">Bộ mô hình</span>
           <div class="slots" aria-hidden="true"><i class="sl s4"></i><i class="sl s4"></i><i class="sl s4"></i><i class="sl s5"></i><i class="sl s5"></i></div>
           <b class="gc">0/5</b><div class="gm">Còn thiếu 3 thiệp 49k và 2 thiệp 99k</div>
         </div>
-        <div class="gl">
+        <div class="gl" id="home-gaming-progress">
           <span class="gn">Bộ game thủ</span>
           <div class="slots" aria-hidden="true"><i class="sl s4"></i><i class="sl s4"></i><i class="sl s4"></i><i class="sl s5"></i><i class="sl s5"></i></div>
           <b class="gc">0/5</b><div class="gm">Còn thiếu 3 thiệp 49k và 2 thiệp 99k</div>
         </div>
       </div>
+      <details class="gift-progress-details">
+        <summary>Xem chi tiết tiến độ</summary>
+        <div class="gift-progress-scenes" id="home-progress-scenes"></div>
+      </details>
     </div>
   </div></section>
   <section class="band"><div class="wrap">
@@ -346,6 +355,21 @@
       <p class="note">QR và thẻ cào đang chờ kết nối đối tác thanh toán.</p>
       <p id="checkout-warning" class="checkout-warning" role="alert" tabindex="-1" hidden></p>
       <button class="btn b1" id="checkout-confirm" type="submit">Thanh toán bằng số dư</button>
+    </form>
+  </div>
+</dialog>
+<dialog id="checkout-success" aria-labelledby="checkout-success-title" aria-describedby="checkout-success-order">
+  <div class="dlg">
+    <h3 id="checkout-success-title">Mua thiệp thành công</h3>
+    <p id="checkout-success-order" class="note">Mã đơn <span></span></p>
+    <ul id="checkout-success-cards" class="checkout-lines" aria-label="Thiệp đã mua"></ul>
+    <dl class="checkout-receipt">
+      <div><dt>Đã thanh toán</dt><dd id="checkout-success-amount"></dd></div>
+      <div><dt>Số dư còn lại</dt><dd id="checkout-success-balance"></dd></div>
+    </dl>
+    <form method="dialog" class="checkout-actions">
+      <a id="checkout-success-progress" class="btn b2" href="#suu-tam">Xem tiến độ bộ sưu tập</a>
+      <button type="submit" class="btn b1" autofocus>Đóng</button>
     </form>
   </div>
 </dialog>

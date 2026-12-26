@@ -20,10 +20,8 @@ nav a.on{color:var(--ink);background:var(--card2)}
 .bal b{color:var(--gold)}
 .bal button{background:var(--gold);color:var(--btnink);border:0;border-radius:9px;padding:6px 10px;font-weight:700;min-height:36px}
 .ticker{background:#1a1218;border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap;font-size:14px;color:var(--sub)}
-.ticker div{display:inline-block;padding:8px 0;animation:tk 40s linear infinite}
-.ticker span{margin-right:48px}.ticker b{color:var(--ink)}
-@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.ticker div{animation:none}*{transition:none!important;animation:none!important}}
+.ticker .vm{margin-right:48px}.ticker b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .view{display:none}.view.on{display:block}
 .hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 80% 10%,rgba(90,20,30,.35) 0%,rgba(20,10,14,.15) 60%,transparent 85%)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:32px;align-items:center;padding-block:clamp(16px,2.4vw,32px)}
@@ -179,7 +177,16 @@ header nav a:hover{color:#ffd23f}
 .ticker{display:flex;align-items:center;gap:12px;background:#8a3a2e;border-bottom:1px solid rgba(255,214,140,.25);color:#f4dccb;padding-left:max(16px,4vw)}
 .ticker .vm{flex:none;display:inline-flex;align-items:center;gap:6px;background:rgba(255,220,160,.2);border:1px solid rgba(255,214,140,.55);color:#ffe7b8;font-weight:700;font-size:13px;padding:3px 12px;border-radius:999px}
 .ticker .vm::before{content:"";width:7px;height:7px;border-radius:50%;background:#ffd23f}
-.ticker .tw{overflow:hidden;flex:1;display:block;animation:none;padding:0}
+.ticker .tw{overflow:hidden;flex:1;min-width:0;container-type:inline-size}
+.ticker #tick{width:max-content}
+.ticker #tick.is-moving{display:flex;animation:purchase-ticker 40s linear infinite}
+.ticker-group{display:flex;flex:none;min-width:100cqw;justify-content:space-around;gap:36px;padding-right:36px}
+@keyframes purchase-ticker{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@media(max-width:600px){.ticker .vm{margin-right:0}}
+@media(prefers-reduced-motion:reduce){
+ .ticker-group + .ticker-group{display:none}
+ .ticker .tw{overflow-x:auto}
+}
 .ticker b{color:#ffd23f}
 /* hero: thẻ đỏ bo góc viền vàng */
 .hero{background:none;overflow:visible}
@@ -551,9 +558,13 @@ header .bal{gap:8px}header .bal b{margin-right:2px}
 .float a.cb.on{background:#5c0a0e}.float a.cb .cx,.float a.cb.on svg:first-child{display:none}.float a.cb.on .cx{display:block}
 /* Trang chủ */
 [hidden] { display: none !important; }
-#canh, #suu-tam, #cs-huong-dan, #cs-lien-he, #cs-bao-mat { scroll-margin-top: 155px; }
+#canh, #suu-tam, #giftP, #cs-huong-dan, #cs-lien-he, #cs-bao-mat { scroll-margin-top: 155px; }
+.gift-progress-details { margin-top: 10px; font-size: .875rem; }
+.gift-progress-details summary { width: fit-content; color: var(--sub); font-weight: 700; cursor: pointer; }
+.gift-progress-scenes { display: grid; gap: 8px; padding-top: 8px; overflow-wrap: anywhere; }
+.gift-progress-scenes section { border-top: 1px solid var(--line); padding-top: 6px; }
+.gift-progress-scenes section div { color: var(--sub); margin-top: 3px; }
 .sres button { display: block; width: 100%; border: 0; text-align: left; }
-.ticker .tw, .ticker #tick { padding: 0; animation: none; }
 .lb-empty { min-height: 88px; display: grid; place-items: center; text-align: center; }
 .preview-image { display: block; width: min(260px, 100%); border-radius: 12px; margin: 12px auto; }
 #notice .dlg { padding: 20px; }

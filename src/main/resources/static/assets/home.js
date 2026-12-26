@@ -346,4 +346,119 @@ async function loadHome() {
     }
 }
 
+function setupHomeActivity() {
+    const ticker = document.querySelector('#tick');
+    const leaderboard = document.querySelector('#home-leaderboard');
+    const empty = document.querySelector('#home-leaderboard-empty');
+    const model = document.querySelector('#home-model-progress');
+    const gaming = document.querySelector('#home-gaming-progress');
+    const progressScenes = document.querySelector('#home-progress-scenes');
+    const emptyProgress = {goldScenes: [], holoScenes: [], sharedScenes: []};
+    let purchases = [];
+    let activityVersion = 0;
+
+    function renderPurchases() {
+        ticker.classList.toggle('is-moving', purchases.length > 0);
+        if (!purchases.length) {
+            ticker.textContent = 'Chưa có giao dịch';
+            return;
+        }
+        const group = document.createElement('div');
+        group.className = 'ticker-group';
+        for (const purchase of purchases) {
+            const entry = document.createElement('span');
+            const buyer = document.createElement('b');
+            buyer.textContent = purchase.buyer;
+            const stars = purchase.stars > 0 ? ' ' + '★'.repeat(purchase.stars) : '';
+            entry.append(buyer, ' vừa mua thiệp ' + purchase.sceneTitle + stars);
+            group.append(entry);
+        }
+        ticker.replaceChildren(group, group.cloneNode(true));
+    }
+
+    function renderLeaderboard(entries) {
+        leaderboard.replaceChildren(...entries.map((entry, index) => {
+            const row = document.createElement('li');
+            const rank = document.createElement('span');
+            rank.className = 'r';
+            rank.textContent = String(index + 1);
+            const name = document.createElement('span');
+            name.className = 'nm';
+            name.textContent = entry.buyer;
+            const total = document.createElement('b');
+            total.className = 'v';
+            total.textContent = entry.cardCount + ' thiệp';
+            row.append(rank, name, total);
+            return row;
+        }));
+        leaderboard.hidden = entries.length === 0;
+        empty.hidden = entries.length > 0;
+    }
+
+    function renderProgress(row, {goldScenes, holoScenes, sharedScenes}) {
+        const gold = goldScenes.length;
+        const holo = holoScenes.length;
+        [gold, holo].forEach((count, tierIndex) => {
+            row.querySelectorAll(tierIndex === 0 ? '.s4' : '.s5').forEach((slot, index) => {
+                slot.classList.toggle('on', index < count);
+                slot.textContent = index < count ? '★' : '';
+            });
+        });
+        row.querySelector('.gc').textContent = (gold + holo) + '/5';
+        const missing = [];
+        if (gold < 3) missing.push((3 - gold) + ' thiệp 49k');
+        if (holo < 2) missing.push((2 - holo) + ' thiệp 99k');
+        row.querySelector('.gm').textContent = missing.length ? 'Còn thiếu ' + missing.join(' và ') : 'Đã gom đủ bộ';
+        const detail = document.createElement('section');
+        const title = document.createElement('strong');
+        title.textContent = row.querySelector('.gn').textContent;
+        detail.append(title);
+        for (const [label, scenes] of [['49k', goldScenes], ['99k', holoScenes]]) {
+            const line = document.createElement('div');
+            line.textContent = label + ' · ' + (scenes.join(', ') || 'Chưa có cảnh được tính');
+            detail.append(line);
+        }
+        if (sharedScenes.length) {
+            const note = document.createElement('div');
+            note.textContent = 'Cảnh có ở cả hai gói, tối đa một ô mỗi cảnh · ' + sharedScenes.join(', ');
+            detail.append(note);
+        }
+        return detail;
+    }
+
+    function renderCollections(modelProgress, gamingProgress) {
+        progressScenes.replaceChildren(renderProgress(model, modelProgress), renderProgress(gaming, gamingProgress));
+    }
+
+    async function refresh() {
+        const version = ++activityVersion;
+        try {
+            const response = await fetch('/api/home/activity', {cache: 'no-store'});
+            if (!response.ok) return;
+            const data = await response.json();
+            if (version !== activityVersion) return;
+            if (JSON.stringify(data.recentPurchases) !== JSON.stringify(purchases)) {
+                purchases = data.recentPurchases;
+                renderPurchases();
+            }
+            renderLeaderboard(data.leaderboard);
+            renderCollections(data.modelCollection, data.gamingCollection);
+        } catch {
+            // Giữ trạng thái lần tải trước nếu mất kết nối.
+        }
+    }
+
+    window.addEventListener('checkout:paid', refresh);
+    window.addEventListener('account:changed', event => {
+        if (!event.detail) {
+            renderCollections(emptyProgress, emptyProgress);
+        }
+        refresh();
+    });
+    window.setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+    renderCollections(emptyProgress, emptyProgress);
+    refresh();
+}
+
 loadHome();
+setupHomeActivity();

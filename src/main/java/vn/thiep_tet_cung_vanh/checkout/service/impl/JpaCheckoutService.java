@@ -94,7 +94,8 @@ class JpaCheckoutService implements CheckoutService {
         if (existing.isPresent()) {
             var order = existing.get();
             if (!order.requestHash().equals(fingerprint)) throw conflict("Mã thanh toán đã được dùng cho dữ liệu khác.");
-            return receipt(order, payments.findById(order.id()).orElseThrow(), orderItems.findByOrderIdOrderById(order.id()));
+            return receipt(order, payments.findById(order.id()).orElseThrow(),
+                    orderItems.findByOrderIdOrderById(order.id()), catalogs.getCatalog());
         }
 
         var catalog = catalogs.getCatalog();
@@ -116,7 +117,7 @@ class JpaCheckoutService implements CheckoutService {
         orderItems.saveAll(drawn);
         wallet.debit(totalVnd);
         var payment = payments.save(new WalletPayment(orderId, username, totalVnd, wallet.balanceVnd(), now));
-        return receipt(order, payment, drawn);
+        return receipt(order, payment, drawn, catalog);
     }
 
     private PortraitVerifier availableVerifier() {
@@ -184,9 +185,15 @@ class JpaCheckoutService implements CheckoutService {
         return lines.stream().mapToLong(line -> line.cardPackage().priceVnd()).sum();
     }
 
-    private static CheckoutReceipt receipt(CheckoutOrder order, WalletPayment payment, List<CheckoutOrderItem> items) {
+    private static CheckoutReceipt receipt(CheckoutOrder order, WalletPayment payment, List<CheckoutOrderItem> items,
+                                           CardCatalog catalog) {
+        var titles = new HashMap<String, String>();
+        for (var scene : catalog.scenes()) {
+            titles.put(scene.code(), scene.title());
+        }
         return new CheckoutReceipt(order.id(), order.totalVnd(), payment.balanceAfterVnd(), items.stream()
-                .map(item -> new CheckoutReceipt.Card(item.packageCode(), item.sceneCode(), item.stars())).toList());
+                .map(item -> new CheckoutReceipt.Card(item.packageCode(), item.sceneCode(), item.stars(),
+                        titles.getOrDefault(item.sceneCode(), item.sceneCode()))).toList());
     }
 
     private static byte[] readPortrait(MultipartFile portrait) {
